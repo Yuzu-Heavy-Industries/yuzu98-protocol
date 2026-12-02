@@ -1,0 +1,52 @@
+name: slither
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/**"
+      - "foundry.toml"
+      - ".github/workflows/slither.yml"
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  slither:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install OpenZeppelin 5.0.2 (remapped from node_modules)
+        run: npm install --no-save @openzeppelin/contracts@5.0.2
+
+      - name: Install forge-std 1.9.6 (remapped from lib/forge-std-1.9.6)
+        run: |
+          mkdir -p lib
+          curl -fsSL https://github.com/foundry-rs/forge-std/archive/refs/tags/v1.9.6.tar.gz | tar -xz -C lib
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+
+      - name: Slither (src/ only)
+        uses: crytic/slither-action@v0.4.1
+        id: slither
+        with:
+          target: "."
+          solc-version: "0.8.24"
+          fail-on: none
+          slither-args: --filter-paths "test/|script/|lib/|node_modules/|src/libraries/v4/" --checklist --markdown-root ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/
+          sarif: results.sarif
+
+      - name: Upload SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ${{ steps.slither.outputs.sarif }}
