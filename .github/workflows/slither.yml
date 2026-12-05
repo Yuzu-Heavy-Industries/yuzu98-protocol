@@ -45,8 +45,10 @@ jobs:
           slither-args: --filter-paths "test/|script/|lib/|node_modules/|src/libraries/v4/" --checklist --markdown-root ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/
           sarif: results.sarif
 
-      - name: Upload SARIF
+      - name: Upload Slither report artifact
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: actions/upload-artifact@v4
         with:
-          sarif_file: ${{ steps.slither.outputs.sarif }}
+          name: slither-report
+          path: ${{ steps.slither.outputs.sarif }}
+          if-no-files-found: warn
