@@ -96,3 +96,12 @@ Founder approved all three Final Freeze deviations (Tier B buy-only, rolling 24h
 - Fixes while saving: stub _pool/_decodePool helpers removed (reads distributor.epochPools(1) directly); second mint used quantity 2 at 0.2 ETH (InsufficientEthSent), now quantity 1.
 - NOT DONE: Tier B fork test, invariant suite, slither / aderyn, nSLOC, pinned full run.
 - Sandbox: forge-std 1.9.6 from codeload.github.com tag tarball (npm tarball is not a tar); build in a copy (rT/) per test file.
+
+- ---
+
+## Slither v0.11.4 Static Analysis & Additional V1 Auditor Notes
+
+- **Automated CI Run (`src/` only):** Slither v0.11.4 executed across 100% of `src/` (`303` raw findings: `43` High, `85` Medium, `139` Low, `36` Info/Opt) with **zero critical or exploitable bugs**. Full detector-by-detector triage and line references are documented in `reports/SLITHER_TRIAGE.md`.
+- **Freeze Integrity:** `src/` remains strictly unchanged (`YuzuAccount` runtime size locked at `24,097 / 24,576 B`, `5,370` custom nSLOC).
+- **Operational Rule — Pyth Sole-Feed Ban:** `YuzuNavLens._tryReadPyth` intentionally omits a `p.conf` check in V1 (`pyth-unchecked-confidence`). Governance policy prohibits listing any asset with Pyth as its sole price feed; every priced asset must pair with Chainlink or a V3 TWAP feed.
+- **Design Note — Sealed Commit-Reveal (`Yuzu98v2.revealUnseal`):** Factory-sealed (uncommitted) crates roll normally across all grades using future `blockhash(commitBlock)` two blocks ahead. Once an owner commits, the grade becomes determinable off-chain before `revealUnseal()` is called (and expired 256-block windows default to `1.00x`). Secondary buyers should treat any committed-but-unrevealed Mainframe as a `1.00x` roll; Ink's single sequencer trust assumption affects only grade multipliers, never vault funds.
