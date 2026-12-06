@@ -1,0 +1,65 @@
+# YUZU-98 Protocol (Yuzu Heavy Industries)
+
+> Immutable ERC-6551 smart portfolio vaults built natively for Ink Mainnet (Chain ID 57073), pairing bounded 24/7 rebalancing with on-chain loss fences, two-wallet asymmetric custody, and Uniswap v4 liquidity architecture.
+
+### Status & Network Metadata
+
+- **Deployment Status:** Pre-audit code freeze (`v1.0-audit-freeze`). No YUZU-98 protocol contracts are deployed to Ink Mainnet yet; do not fabricate contract addresses prior to official deployment announcements.
+- **Target Networks:** Ink Mainnet (`chainId: 57073`, public RPC `https://rpc-gel.inkonchain.com`) and Ink Sepolia (`chainId: 763373`).
+- **OP Stack Broadcast Gas Flags:** `--with-gas-price 2000000 --priority-gas-price 1000000`.
+- **Canonical Ink Infrastructure:** Uniswap v4 PoolManager `0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32`; OP Stack GasPriceOracle `0x420000000000000000000000000000000000000F`; permanent `$YUZU` burn address `0x000000000000000000000000000000000000dEaD`.
+
+### Frozen Architecture (`v1.0-audit-freeze`)
+
+- **Immutability:** 17 core contracts with zero admin upgrade proxies over user custody.
+- **Audit Scope:** `5,370` custom nSLOC (`5,645` total `src/` nSLOC across 28 files; excludes `275` unmodified Uniswap v4 library lines).
+- **EIP-170 Bytecode Compliance:** Every contract compiles under Ethereum's `24,576 B` runtime limit (`YuzuAccount` `24,097 B`, `YuzuTreasury` `19,699 B`, `YuzuCartridge` `18,312 B`, `YuzuSeeder` `15,605 B`, `YuzuRegistry` `9,809 B` runtime / `32,790 B` init, plus 12 supporting core, hook, oracle, and 100% on-chain SVG renderer contracts).
+- **Pre-Audit Verification:** `118 / 118` local unit & edge tests PASS, `7 / 7` stateful invariants PASS (`1,024` runs / depth `64`), `8 / 8` Ink Mainnet fork tests PASS at block `62,309,270` (test-fork validation only, not live mainnet activity), and Slither v0.11.4 static analysis triaged across all `303` raw alerts with zero exploitable findings.
+
+### Custody Model, Dark Guardian Hygiene & On-Chain Fences
+
+- **Two-Wallet Asymmetric Custody:** Daily rebalancing runs on a Hot Owner or revocable Slot-3 AI Session Key. External exits and fence loosening require a Cold Guardian EIP-712 co-sign (`guardianNonce` + `guardianEpoch`) or a vetoable `48h` timelock (immediate Tier-3 guardian rotation or `7-day` queue while unbolted). Risk tightening and `guardianPanicFreeze()` execute in `0h`. On-chain limits are designed to bound a compromised everyday/AI key; they do not protect against market price declines and cannot protect a vault if both Hot and Cold keys are compromised.
+- **Dark Guardian Hygiene (Cold-Key Shielding):** Vault contracts hold no private key. Keeping the Cold Guardian on a fresh address with zero outbound transactions and zero EIP-712 co-signs since binding shields its secp256k1 public key behind Keccak-256. Because `guardianNonce` does not reset on rotation, clients track co-signs since bind and bump `guardianEpoch` on rotation to invalidate prior signatures. V1 vaults are standard secp256k1/Keccak-256 custody (not post-quantum cryptographic).
+- **Zero Standing Approvals:** `YuzuAccount` transfers exact `amountIn` per swap to `YuzuAccountCompanion` with zero persistent ERC-20 router allowances.
+- **On-Chain Fences (`F1–F8` + `9.3`):**
+  - `F1`: Slot-3 AI session keys have `0%` external withdrawal, Claim Relay, or Tier B authority.
+  - `F2`: Single whitelisted route per asset pair enforced by `YuzuRegistry` (`48h` Treasury Safe timelock to add, `0h` revoke).
+  - `F3`: Single-swap notional capped at `20%` of Liquid NAV.
+  - `F4`: Oracle freshness and equity market-hours guard (crypto core trades `24/7`; governance policy bans listing any asset with Pyth as a sole price feed).
+  - `F5`: Per-trade max NAV loss `1.00%` (`99.00%` retention) plus a linearly draining `24h` Loss Budget (`300 bps` default, configurable `50–500 bps`) capping trading losses—not market price moves.
+  - `F6`: Reserved `0.100 ETH` `seedUnits[]` floor untouchable by swaps or Slot-2 collateral.
+  - `F7`: 3-state Listing Bolt (`UNBOLTED` / `BOLTED` / `UNBOLTING`; `24h` unlock delay + `24h` re-bolt cooldown) prevents mid-sale vault drains and resets old Guardian, AI, Recovery, and Fast-Lane (`0%` default, `10%` max) settings on NFT transfer.
+  - `F8`: Swap output recipient hard-locked to `address(this)`.
+  - `9.3 (NO_UNIT_IN_VAULT)`: Enforced in `Yuzu98v2._update()` so no Mainframe can be transferred into another Mainframe's vault.
+
+### Economics, Markets & Ecosystem Integrations
+
+- **Genesis Supply:** `1,000` units (`#0000` Founder HQ excluded from Eco Farm + `#0001–#0999` open mint at `0.200 ETH`, zero allowlists or insider discounts).
+- **Atomic `50/30/15/5` Mint Split (`0.200 ETH`):**
+  - `50%` (`0.100 ETH`) seeds the buyer's vault on block one (`US_BASKET`: 40% WETH / 40% kBTC / 20% USDG 24/7, or `NON_US_XSTOCK`: 100% wSPYx).
+  - `30%` (`0.060 ETH`) routes to the Treasury Safe (planned 3-of-5 multisig at launch).
+  - `15%` (`0.030 ETH`) pairs with `150,000 $YUZU` per unit into permanent Uniswap v4 LP guarded by `YuzuPoolHook` (`0x2880`).
+  - `5%` (`0.010 ETH`) seeds the weekly WETH Epoch Pool (`RELEASE_BPS = 400`, releasing `4.00%` of the pool's held balance per week; active Mainframes can earn a variable share with no guaranteed yield).
+- **`$YUZU` Supply & Royalties:** Fixed `1,000,000,000` non-mintable supply. `100%` of protocol `$YUZU` buybacks burn permanently to `0x000000000000000000000000000000000000dEaD`. ERC-2981 sets a `5.0%` secondary royalty, collected only on marketplaces that honor it.
+- **Emergency Exit (Seed Raid) & Refurbishment:** Raiding the `0.100 ETH` starter seed returns `80%` to the owner and forfeits `20%` salvage WETH plus `100%` of locked RAM and unvested farm credits to the reward pool. Gutted shells can be restored via `recommissionMainframe` for `0.120 ETH` + `150,000 $YUZU`, with rewards eligibility resuming the following week.
+- **Sealed Crate Secondary Market Rule (`Yuzu98v2.revealUnseal`):** Uncommitted (`unsealCommitBlock(tokenId) == 0`) crates roll across hardware grades (`55.06%` Production `1.00x`, `30.03%` Commercial `1.25x`, `12.01%` Laboratory `1.60x`, `2.90%` Prototype `2.50x`). Once committed (`unsealCommitBlock(tokenId) > 0`, which stores target reveal block `commitBlock + 2`), bolting and transfers revert until reveal, the grade is determinable off-chain, and expired 256-block windows default to `1.00x`; secondary buyers should value any committed-but-unrevealed crate as `1.00x`.
+- **Day-0 Security-Cleared Ink Markets (9 Assets, 28 Routes):** Uniswap v4 crypto core (`WETH`, `kBTC`, `USDG`), Chainlink flagship xStocks (`wSPYx`, `wNVDAx`), and deep Foundation V3 `30-min` TWAP xStocks (`wSPCXx`, `wPLTRx`, `wTSLAx`, `wAAPLx`).
+- **Ink Community Integrations:** `0%`-fee `claimExternalNftReward` relays for Quotrons (`0x69b56842c64bBEAa58A7B7659761059E34147Be1`, `claimAndWithdraw`) and WIRED (`0x7c701C0148E0e965065AA05E008AC9341E6eFC6c`, `claimRewards`), plus buy-only `$THINK` accumulation via `YuzuEcoDesk` (`3%` 24h cap). Permanent operational denylist excludes WIRED `redeem()`, `burn()`, and `setSkipNFT()`.
+
+### Agent & MCP Integration Scope (`@yuzu98/mcp-server` Roadmap)
+
+- **Trust Boundaries:** Default mode is read-only. Only an optional, revocable Slot-3 session key (`YUZU_SLOT3_KEY`) is permitted for bounded in-vault rebalances inside Fences `F1–F8`; Hot Owner and Cold Guardian keys remain outside agent processes.
+- **Pre-Flight Checks:** Agents simulate rebalance swaps via `eth_call` before submission, enforce client slippage and OP Stack priority-fee ceilings, abort when `boltState != UNBOLTED` or equity feeds are closed/stale, and emit unsigned calldata or EIP-712 payloads for manual human signing on Tier-3 actions.
+- **Liquidity Policy:** Protocol `$YUZU` liquidity is restricted to canonical Uniswap v4.
+
+## Site & Documentation
+
+- [YUZU-98 Landing Page](https://yuzu98.ink/): Protocol overview and live 6-state on-chain SVG hardware renderer preview (`YuzuRenderer` parity).
+- [Mainframe OS Terminal & Simulator](https://yuzu98.ink/app.html): Interactive static simulator with Simple and Advanced modes, Dark Guardian pubkey-exposure monitor, Burn-After-Signing rotation workflow, and Factory Sealed vs. Committed crate badges.
+- [Technical Specification (7 Chapters)](https://yuzu98.ink/docs.html): Complete protocol math, Fences `F1–F8` + `9.3`, revert matrix, and deployment runbook.
+
+## Frozen Contracts & Verification
+
+- [Frozen Release (`v1.0-audit-freeze`)](https://github.com/Yuzu-Heavy-Industries/yuzu98-protocol/releases/tag/v1.0-audit-freeze): Public pre-audit snapshot of all 17 immutable core contracts.
+- [Slither v0.11.4 Triage Report](https://github.com/Yuzu-Heavy-Industries/yuzu98-protocol/blob/main/reports/SLITHER_TRIAGE.md): Detector-by-detector triage of all 303 raw static analysis alerts across `src/`.
+- [Pre-Audit Freeze Notes](https://github.com/Yuzu-Heavy-Industries/yuzu98-protocol/blob/main/script/PREAUDIT_FREEZE_2026-11-27.md): Final bytecode sizes, operational notes, and auditor references.
