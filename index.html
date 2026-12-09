@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YUZU-98 Mainframe NFT // Armored, Modular Portfolio Terminal on Ink</title>
+<meta name="description" content="YUZU-98 Mainframe NFT: immutable ERC-6551 portfolio vaults on Ink Mainnet (57073). Two-wallet enclave, 3% daily loss cap, sandboxed AI agents, 0%-fee Ink NFT Claim Relays, and 100% permanent $YUZU buy-and-burn.">
+<link rel="canonical" href="https://yuzu98.ink/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Yuzu Heavy Industries (YUZU-98)">
+<meta property="og:title" content="YUZU-98 Mainframe NFT // Armored Portfolio Terminal on Ink">
+<meta property="og:description" content="Immutable ERC-6551 smart portfolio vaults on Ink (57073). Half of every 0.200 ETH mint seeds your vault on block one; 100% of protocol $YUZU buybacks burn to 0x...dEaD.">
+<meta property="og:url" content="https://yuzu98.ink/">
+<meta property="og:image" content="https://yuzu98.ink/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="YUZU-98 Mainframe NFT // Armored Portfolio Terminal on Ink">
+<meta name="twitter:description" content="Immutable ERC-6551 smart portfolio vaults on Ink (57073). Two-wallet enclave, 3% daily loss cap, 0%-fee Ink NFT Claim Relays &amp; 100% permanent $YUZU burn.">
+<meta name="twitter:image" content="https://yuzu98.ink/og.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect x='14.5' y='1.5' width='5' height='8' fill='%230B0E14'/%3E%3Crect x='17.7' y='1.5' width='7.2' height='7.2' fill='%230B0E14'/%3E%3Ccircle cx='17' cy='19.5' r='13.2' fill='%230B0E14'/%3E%3Crect x='16.2' y='3.2' width='1.6' height='4.8' fill='%2328FF68'/%3E%3Crect x='19.4' y='3.2' width='3.8' height='3.8' fill='%2328FF68'/%3E%3Ccircle cx='17' cy='19.5' r='10.2' fill='%23FFB000' stroke='%23D92B1E' stroke-width='2.6'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --stone: #F2EFE9;
+    --stone-alt: #E5E0D5;
+    --card: #FFFFFF;
+    --ink: #0B0E14;
+    --ink-muted: #525866;
+    --vermilion: #D92B1E;
+    --forest: #15803D;
+    --amber: #FFB000;
+    --green: #28FF68;
+    --mono: 'Courier New', Courier, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--stone);
+    color: var(--ink);
+    font-family: var(--sans);
+    min-height: 100vh;
+    background-image: radial-gradient(rgba(11, 14, 20, 0.075) 1px, transparent 0);
+    background-size: 16px 16px;
+  }
+
+  /* ==================== PERSISTENT OBSIDIAN TOP BANNER (MATCHES DECK) ==================== */
+  .top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--ink);
+    color: var(--stone);
+    border-bottom: 2px solid var(--ink);
+    box-shadow: 0 3px 0 rgba(11, 14, 20, 0.16);
+  }
+  .nav-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: #FFF;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: block;
+  }
+  .brand-kicker {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 900;
+    color: var(--amber);
+    letter-spacing: 0.7px;
+    line-height: 1.15;
+  }
+  .brand-name {
+    font-size: 15px;
+    font-weight: 900;
+    color: #FFF;
+    letter-spacing: -0.3px;
+    line-height: 1.15;
+    margin-top: 1px;
+  }
+  .hdr-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .hdr-link {
+    height: 28px;
+    padding: 0 10px;
+    border: 1.5px solid #475569;
+    background: #161B24;
+    color: #F2EFE9;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    transition: background 0.08s, border-color 0.08s, color 0.08s;
+  }
+  .hdr-link:hover {
+    background: var(--vermilion);
+    border-color: var(--amber);
+    color: #FFF;
+  }
+  .hdr-link.cta {
+    background: var(--vermilion);
+    border-color: var(--amber);
+    color: #FFF;
+  }
+  .hdr-link.cta:hover {
+    background: #B82217;
+    border-color: var(--amber);
+  }
+  @media (max-width: 640px) {
+    .nav-inner { padding: 10px 14px; }
+  }
+
+  /* ==================== MECHANICAL BUTTONS ==================== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 18px;
+    border: 2px solid var(--ink);
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 3px 3px 0px var(--ink);
+    transition: transform 0.06s, box-shadow 0.06s, background 0.08s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--stone-alt); }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px var(--ink); }
+  .btn.primary {
+    background: var(--vermilion);
+    color: #FFFFFF;
+  }
+  .btn.primary:hover { background: #B82217; }
+  .btn.dark {
+    background: var(--ink);
+    color: var(--amber);
+  }
+  .btn.dark:hover { background: #1B212C; }
+  .btn.sm {
+    height: 34px;
+    padding: 0 14px;
+    font-size: 10.5px;
+    box-shadow: 2px 2px 0px var(--ink);
+  }
+
+  /* ==================== MAIN CONTAINER ==================== */
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ==================== HERO + FULL-DETAIL TERMINAL STAGE ==================== */
+  .hero {
+    padding: 46px 0 42px;
+    display: grid;
+    grid-template-columns: 1fr 480px;
+    gap: 44px;
+    align-items: center;
+  }
+  @media (max-width: 1020px) {
+    .hero { grid-template-columns: 1fr; padding: 28px 0 32px; gap: 28px; }
+  }
+
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 900;
+    color: var(--ink);
+    background: var(--card);
+    border: 1.5px solid var(--ink);
+    padding: 5px 10px;
+    margin-bottom: 18px;
+    box-shadow: 2px 2px 0px var(--ink);
+  }
+  .kicker-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--forest);
+    display: inline-block;
+  }
+
+  .hero h1 {
+    font-size: clamp(32px, 4.2vw, 48px);
+    font-weight: 900;
+    letter-spacing: -1.4px;
+    line-height: 1.06;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--vermilion);
+  }
+
+  .hero-lead {
+    font-size: 15.5px;
+    line-height: 1.58;
+    color: #374151;
+    max-width: 520px;
+    margin-bottom: 24px;
+  }
+
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    padding-top: 20px;
+    border-top: 2px solid var(--ink);
+  }
+  @media (max-width: 560px) { .hero-stats { grid-template-columns: 1fr; gap: 10px; } }
+  .hs-val {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+  }
+  .hs-lbl {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 900;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  /* RIGHT COLUMN: FULL-DETAIL 500x500 ON-CHAIN TERMINAL STAGE */
+  .stage-card {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    box-shadow: 7px 7px 0px rgba(11, 14, 20, 0.16);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .stage-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .stage-tag {
+    background: var(--ink);
+    color: var(--amber);
+    padding: 2px 6px;
+  }
+  .svg-viewport {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border: 2px solid var(--ink);
+    background: #06080E;
+    overflow: hidden;
+  }
+  .svg-viewport svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    shape-rendering: crispEdges;
+  }
+  .grade-bar {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+  }
+  @media (max-width: 520px) { .grade-bar { grid-template-columns: repeat(3, 1fr); } }
+  .g-btn {
+    height: 28px;
+    border: 1.5px solid var(--ink);
+    background: var(--stone);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .g-btn:hover { background: #FFF; }
+  .g-btn.active {
+    background: var(--ink);
+    color: var(--amber);
+  }
+  .stage-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .st-btn {
+    height: 30px;
+    border: 1.5px solid var(--ink);
+    background: var(--stone);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .st-btn:hover { background: #FFF; }
+  .st-btn.active { background: var(--ink); color: var(--amber); }
+  .st-btn.raid-on { background: var(--vermilion); color: #FFF; }
+  .stage-hint {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  /* ==================== SECTION 2: HOW IT WORKS (3 STEPS) ==================== */
+  .section {
+    padding: 36px 0;
+    border-top: 2px solid var(--ink);
+  }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .sec-kicker {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 900;
+    color: var(--vermilion);
+    letter-spacing: 0.8px;
+  }
+  .sec-title {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+  }
+
+  .steps-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 860px) { .steps-3 { grid-template-columns: 1fr; } }
+  .step-card {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    padding: 20px;
+    box-shadow: 4px 4px 0px rgba(11, 14, 20, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .step-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 900;
+    color: #FFF;
+    background: var(--ink);
+    padding: 3px 7px;
+    align-self: flex-start;
+  }
+  .step-card h3 {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+    margin-top: 2px;
+  }
+  .step-card p {
+    font-size: 13px;
+    line-height: 1.52;
+    color: #374151;
+  }
+
+  /* ==================== SECTION 3: 4 COMPACT PILLARS ==================== */
+  .pillars-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 960px) { .pillars-4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 540px) { .pillars-4 { grid-template-columns: 1fr; } }
+  .pillar-tile {
+    background: #FAF9F5;
+    border: 1.5px solid var(--ink);
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .pt-label {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 900;
+    color: var(--vermilion);
+    letter-spacing: 0.4px;
+  }
+  .pt-title {
+    font-size: 14.5px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .pt-sub {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+
+  /* ==================== CLOSING CTA BAND ==================== */
+  .cta-band {
+    margin: 12px 0 38px;
+    background: var(--ink);
+    color: var(--stone);
+    border: 2px solid var(--ink);
+    padding: 24px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    box-shadow: 6px 6px 0px rgba(11, 14, 20, 0.2);
+  }
+  .cta-band h2 {
+    font-size: 20px;
+    font-weight: 900;
+    color: #FFF;
+    letter-spacing: -0.3px;
+  }
+  .cta-band p {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #94A3B8;
+    margin-top: 5px;
+  }
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .cta-band .btn {
+    border-color: #FFFFFF;
+    box-shadow: 3px 3px 0px #000;
+  }
+  .cta-band .btn.primary {
+    border-color: var(--amber);
+  }
+
+  /* ==================== MINIMAL FOOTER ==================== */
+  .site-footer {
+    border-top: 2px solid var(--ink);
+    background: var(--stone-alt);
+    padding: 16px 24px;
+  }
+  .ftr-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 900;
+    color: var(--ink-muted);
+  }
+  .ftr-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+  }
+</style>
+</head>
+<body>
+
+  <!-- PERSISTENT OBSIDIAN TOP BANNER (MATCHES DECK) -->
+  <header class="top-nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <svg class="brand-mark" viewBox="0 0 34 34" width="32" height="32" role="img" aria-label="YUZU-98 Official Emblem">
+          <rect x="14.5" y="1.5" width="5" height="8" fill="#0B0E14"/>
+          <rect x="17.7" y="1.5" width="7.2" height="7.2" fill="#0B0E14"/>
+          <circle cx="17" cy="19.5" r="13.2" fill="#0B0E14"/>
+          <rect x="16.2" y="3.2" width="1.6" height="4.8" fill="#28FF68"/>
+          <rect x="19.4" y="3.2" width="3.8" height="3.8" fill="#28FF68"/>
+          <circle cx="17" cy="19.5" r="10.2" fill="#FFB000" stroke="#D92B1E" stroke-width="2.6"/>
+        </svg>
+        <div>
+          <div class="brand-kicker">YUZU HEAVY INDUSTRIES // 柚子重工 — INK MAINNET (57073)</div>
+          <div class="brand-name">YUZU-98 MAINFRAME OS</div>
+        </div>
+      </a>
+      <div class="hdr-actions">
+        <a class="hdr-link" href="#how">HOW IT WORKS</a>
+        <a class="hdr-link" href="docs.html">DOCS</a>
+        <a class="hdr-link" href="yuzu98_pitch_deck-v3.html">PITCH DECK</a>
+        <a class="hdr-link cta" href="app.html">LAUNCH APP →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+
+    <!-- HERO + 100% ORIGINAL FULL-DETAIL TERMINAL ART -->
+    <section class="hero">
+      <div>
+        <div class="kicker">
+          <span class="kicker-dot"></span>
+          <span>INK MAINNET 57073 • 1,000 UNITS • 0.200 ETH</span>
+        </div>
+        <h1>YUZU-98 Mainframe NFT — an armored, modular <em>portfolio terminal</em> on Ink.</h1>
+        <p class="hero-lead">
+          Manage your portfolio across tokenized U.S. stocks &amp; crypto — or let sandboxed AI agents rebalance for you—behind multi-layered protection: a 3% daily loss cap and cold-wallet withdrawal lock. Earn weekly WETH, farm $YUZU at up to 15× weight, and claim vaulted Ink NFT rewards at 0% fee—backed by 100% permanent buy-and-burn.
+        </p>
+        <div class="hero-cta">
+          <a class="btn primary" href="app.html">[ LAUNCH MAINFRAME OS → ]</a>
+          <a class="btn" href="yuzu98_pitch_deck-v3.html">[ VIEW PITCH DECK ]</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="hs-val">0.200 ETH</div>
+            <div class="hs-lbl">50% (0.10Ξ) SEEDS YOUR VAULT DAY 1</div>
+          </div>
+          <div>
+            <div class="hs-val">9 Core Assets</div>
+            <div class="hs-lbl">SECURITY-CLEARED DAY 0 • 28 LIVE ROUTES</div>
+          </div>
+          <div>
+            <div class="hs-val">100% Burn</div>
+            <div class="hs-lbl">BUYBACKS TORCHED TO 0x...dEaD</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FULL-DETAIL 500x500 PIXEL-ART WORKSTATION STAGE -->
+      <div class="stage-card">
+        <div class="stage-topbar">
+          <span><span class="stage-tag" id="stageIdTag">#0000</span> <span id="stageNameTag">本社本機 FOUNDER HQ</span></span>
+          <span id="stageWeightTag" style="color:var(--vermilion);">WEIGHT: 5.00x</span>
+        </div>
+
+        <div class="svg-viewport" id="nftStage"></div>
+
+        <div class="grade-bar" id="gradeBar">
+          <button class="g-btn active" onclick="selectSpecimen(5)">#0000 GOLD</button>
+          <button class="g-btn" onclick="selectSpecimen(4)">PROTO</button>
+          <button class="g-btn" onclick="selectSpecimen(3)">LAB</button>
+          <button class="g-btn" onclick="selectSpecimen(2)">COMM</button>
+          <button class="g-btn" onclick="selectSpecimen(1)">PROD</button>
+          <button class="g-btn" onclick="selectSpecimen(0)">CRATE</button>
+        </div>
+
+        <div class="stage-tools">
+          <button class="st-btn" id="loupeBtn" onclick="toggleLoupe()">[ 2× DECK LOUPE ]</button>
+          <button class="st-btn" id="raidBtn" onclick="toggleSeedRaid()">[ POWER: ON (|) — TEST RAID ]</button>
+        </div>
+
+        <div class="stage-hint">100% on-chain SVG (YuzuRenderer.sol) — click the red power rocker on the deck or switch grades.</div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS (3 CLEAN CARDS) -->
+    <section class="section" id="how">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">THREE-STEP LOOP</div>
+          <h2 class="sec-title">How YUZU-98 Works</h2>
+        </div>
+      </div>
+
+      <div class="steps-3">
+        <div class="step-card">
+          <span class="step-num">01 // MINT &amp; SEED</span>
+          <h3>Half of your mint stays in your vault.</h3>
+          <p>Commission a sealed Mainframe for 0.200 ETH. On block one, 50% (0.100 ETH) funds your own ERC-6551 vault—paired with permanent $YUZU RAM for reward boosts and locked Uniswap v4 liquidity.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">02 // TRADE &amp; AUTOMATE</span>
+          <h3>Let AI trade without holding withdrawal keys.</h3>
+          <p>Run modular stock &amp; crypto strategies (with Gold XAUT0 queued), covered calls, or sandboxed AI agents across curated Ink markets. Hot keys and agents stay hard-capped at a 3% daily loss limit—only your cold wallet can move funds out.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">03 // EARN, FARM &amp; BURN</span>
+          <h3>Weekly WETH, 15× Farm &amp; 100% burn.</h3>
+          <p>Active Mainframes share weekly WETH payouts (auto-compounded at 0% fee), farm $YUZU at up to 15× Founding 100 weight, and claim rewards from vaulted Quotrons, WIRED &amp; expanding Ink collections straight into their vault—while 100% of $YUZU buybacks burn to 0x...dEaD.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 COMPACT PROOF TILES -->
+    <section class="section">
+      <div class="pillars-4">
+        <div class="pillar-tile">
+          <div class="pt-label">SECURITY</div>
+          <div class="pt-title">Two-Wallet Enclave</div>
+          <div class="pt-sub">Hot wallet trades; your cold hardware wallet approves exits, OpenSea listing locks, and emergency recovery. Dark Guardian cold-key hygiene keeps your Cold Guardian's secp256k1 public key off-chain behind Keccak-256 until an exit is signed, with Burn-After-Signing rotation to a fresh zero-nonce address—pubkey-exposure hygiene, not a cryptographic guarantee against future attacks.</div>
+        </div>
+        <div class="pillar-tile">
+          <div class="pt-label">SECURITY-CLEARED CORE</div>
+          <div class="pt-title">9 Core Markets • Rolling Upgrades</div>
+          <div class="pt-sub">Only assets backed by Chainlink/Pyth or &ge;$15K depth &amp; &ge;600 cardinality launch Day 0 (WETH, kBTC, USDG, wSPYx, wNVDAx, wSPCXx, wPLTRx, wTSLAx, wAAPLx) — with wMSTRx, wNFLXx, Quotrons V4, Gold &amp; YuzuEcoDesk in our rolling 48h Upgrade Pipeline.</div>
+        </div>
+        <div class="pillar-tile">
+          <div class="pt-label">RAM UTILITY</div>
+          <div class="pt-title">$2.5K–$20K Cap • 80% Off Fees</div>
+          <div class="pt-sub">Upgrading $YUZU RAM (T1–T5) scales your reward cap from $2.5K to $20K and cuts desk fees from 0.25% down to 0.05%.</div>
+        </div>
+        <div class="pillar-tile">
+          <div class="pt-label">ON-CHAIN</div>
+          <div class="pt-title">100% On-Chain • Fork Tested</div>
+          <div class="pt-sub">17 immutable core contracts (5,370 custom nSLOC • YuzuRegistry 32.8 KB), 118/118 local tests, 7/7 stateful invariants, 8/8 live Ink fork checks, and zero IPFS artwork.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLEAN CLOSING CTA -->
+    <section class="cta-band">
+      <div>
+        <h2>Test-drive the Mainframe before you mint.</h2>
+        <p>BUILD A STRATEGY, COMPARE VAULT VS. SOLO ROI, AND INSPECT LIVE INK MARKETS.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn primary" href="app.html">[ LAUNCH MAINFRAME OS → ]</a>
+        <a class="btn dark" href="yuzu98_pitch_deck-v3.html">[ OPEN PITCH DECK ]</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="ftr-inner">
+      <span class="ftr-brand">
+        <svg viewBox="0 0 34 34" width="22" height="22" aria-hidden="true">
+          <rect x="14.5" y="1.5" width="5" height="8" fill="#0B0E14"/>
+          <rect x="17.7" y="1.5" width="7.2" height="7.2" fill="#0B0E14"/>
+          <circle cx="17" cy="19.5" r="13.2" fill="#0B0E14"/>
+          <rect x="16.2" y="3.2" width="1.6" height="4.8" fill="#28FF68"/>
+          <rect x="19.4" y="3.2" width="3.8" height="3.8" fill="#28FF68"/>
+          <circle cx="17" cy="19.5" r="10.2" fill="#FFB000" stroke="#D92B1E" stroke-width="2.6"/>
+        </svg>
+        YUZU-98 // 本社本機 — YUZU HEAVY INDUSTRIES (柚子重工)
+      </span>
+      <span>INK MAINNET (CHAIN 57073) • IMMUTABLE HARDWARE, CONTINUOUSLY UPGRADED FEEDS</span>
+    </div>
+  </footer>
+
+<script>
+const RAM_MULTS = [0.00, 1.00, 1.25, 1.50, 1.75, 2.00];
+const RAM_LOCKED_YUZU = [0, 150000, 175000, 200000, 225000, 250000];
+
+const SPECIMENS = {
+  0: {
+    id: 0, tokenId: "0088", nameEn: "SEALED_CRATE", kanji: "未開封", stamp: "封", mult: 0.00,
+    roof: "#5C4028", body: "#3E2B1B", face: "#4D3522", bezel: "#23170E",
+    hdr: "#FFB000", hdrTxt: "#111315", scr: "#06080A", phos: "#FFB000", wave: "#D92B1E",
+    seedUsd: 178, navUsd: 178, eqUsd: 0, crUsd: 0, nftUsd: 0, claimable: 0, quotronId: 0, slot4: "FACTORY SEALED"
+  },
+  1: {
+    id: 1, tokenId: "0788", nameEn: "PRODUCTION", kanji: "量産型", stamp: "産", mult: 1.00,
+    roof: "#EAE4D0", body: "#D6CFC0", face: "#E0D9C8", bezel: "#5C564B",
+    hdr: "#C7BFA8", hdrTxt: "#1A1712", scr: "#120C04", phos: "#FFB000", wave: "#33FF77",
+    seedUsd: 520, navUsd: 1850, eqUsd: 830, crUsd: 500, nftUsd: 0, claimable: 34.20, quotronId: 511, slot4: "RS-MOMENTUM ROM"
+  },
+  2: {
+    id: 2, tokenId: "0215", nameEn: "COMMERCIAL", kanji: "業務用", stamp: "業", mult: 1.25,
+    roof: "#464C56", body: "#2A2E35", face: "#343942", bezel: "#17191C",
+    hdr: "#1E2228", hdrTxt: "#FFF0C2", scr: "#0A0A08", phos: "#FFF0C2", wave: "#FFB000",
+    seedUsd: 520, navUsd: 3180, eqUsd: 1660, crUsd: 1000, nftUsd: 0, claimable: 62.50, quotronId: 219, slot4: "RS-MOMENTUM ROM"
+  },
+  3: {
+    id: 3, tokenId: "0042", nameEn: "LABORATORY", kanji: "研究所", stamp: "研", mult: 1.60,
+    roof: "#2B5B6C", body: "#1E4250", face: "#265162", bezel: "#122932",
+    hdr: "#102830", hdrTxt: "#33FF77", scr: "#04120B", phos: "#33FF77", wave: "#00F0FF",
+    seedUsd: 520, navUsd: 4920, eqUsd: 1536, crUsd: 1420, nftUsd: 1444, claimable: 88.90, quotronId: 812, slot4: "RS-MOMENTUM ROM"
+  },
+  4: {
+    id: 4, tokenId: "0088", nameEn: "PROTOTYPE", kanji: "試作機", stamp: "試", mult: 2.50,
+    roof: "#E6F0FA", body: "#C4D2E0", face: "#D4E0EC", bezel: "#3A4656",
+    hdr: "#161E2B", hdrTxt: "#00E5FF", scr: "#041016", phos: "#00E5FF", wave: "#33FF77",
+    seedUsd: 520, navUsd: 6842, eqUsd: 2038, crUsd: 1420, nftUsd: 2864, claimable: 112.40, quotronId: 1042, slot4: "RS-MOMENTUM ROM"
+  },
+  5: {
+    id: 5, tokenId: "0000", nameEn: "HQ_MAINFRAME", kanji: "本社本機", stamp: "本", mult: 2.50,
+    roof: "#262B36", body: "#15181F", face: "#1C2029", bezel: "#0B0D12",
+    hdr: "#0D1017", hdrTxt: "#FFE066", scr: "#080705", phos: "#D4AF37", wave: "#33FF77",
+    seedUsd: 5200, navUsd: 142850, eqUsd: 86800, crUsd: 47986, nftUsd: 2864, claimable: 1840.00, quotronId: 404, slot4: "RS-MOMENTUM ROM"
+  }
+};
+
+const st = {
+  grade: 5,
+  ramTier: 5,
+  seedMode: "US_BASKET",
+  nyseLive: true,
+  aiActive: true,
+  aiPlugin: "AGENT",
+  aiSessionKeyAddr: "0xA198...8070",
+  boltState: "UNBOLTED",
+  boltEpoch: 0,
+  isGutted: false,
+  panicFrozen: false,
+  recoveryAddress: "0x5AFE...8800",
+  lossUsedBps: 18,
+  deckZoom: false,
+  unsealCommitted: false
+};
+
+function buildCrateSVG(g) {
+  let hazardTop = "", hazardBot = "";
+  for (let x = 36; x < 316; x += 16) {
+    hazardTop += `<polygon points="${x},40 ${x+8},40 ${x+4},50 ${x-4},50" fill="#111315"/>`;
+    hazardBot += `<polygon points="${x},310 ${x+8},310 ${x+4},320 ${x-4},320" fill="#111315"/>`;
+  }
+  let slats = "";
+  for (let y = 76; y <= 284; y += 26) {
+    slats += `<rect x="44" y="${y}" width="272" height="3" fill="#24150B"/>`;
+    slats += `<rect x="44" y="${y+3}" width="272" height="1" fill="#785436"/>`;
+  }
+  let rivets = "";
+  for (let x = 44; x <= 316; x += 20) {
+    rivets += `<rect x="${x}" y="30" width="4" height="4" fill="#94A3B8"/>`;
+    rivets += `<rect x="${x}" y="326" width="4" height="4" fill="#94A3B8"/>`;
+  }
+
+  const seedLine = st.seedMode === "US_BASKET"
+    ? "SEEDED VAULT : 40% WETH / 40% kBTC / 20% USDG"
+    : "SEEDED VAULT : 0.100 ETH in wSPYx (97.5% minOut)";
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="100%" height="100%" shape-rendering="crispEdges">
+    <rect width="360" height="360" fill="#06080E"/>
+    <rect x="18" y="334" width="324" height="12" fill="#020305"/>
+    <rect x="36" y="332" width="54" height="10" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+    <rect x="153" y="332" width="54" height="10" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+    <rect x="270" y="332" width="54" height="10" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+    <polygon points="36,14 324,14 336,26 24,26" fill="#6E4D30"/>
+    <rect x="24" y="26" width="312" height="308" fill="#28313E" stroke="#64748B" stroke-width="2"/>
+    <rect x="36" y="38" width="288" height="284" fill="#1B222C" stroke="#0F172A" stroke-width="2"/>
+    <rect x="36" y="40" width="288" height="10" fill="#FFB000"/>${hazardTop}
+    <rect x="36" y="310" width="288" height="10" fill="#FFB000"/>${hazardBot}
+    <rect x="44" y="52" width="272" height="256" fill="#4A331F" stroke="#1E130A" stroke-width="2"/>${slats}
+    <polygon points="46,54 68,54 314,288 314,306 292,306 46,72" fill="#5C4028" stroke="#23160C" stroke-width="1.5"/>
+    <polygon points="314,54 292,54 46,288 46,306 68,306 314,72" fill="#5C4028" stroke="#23160C" stroke-width="1.5"/>
+    <polygon points="24,26 78,26 78,42 42,42 42,78 24,78" fill="#334155" stroke="#94A3B8" stroke-width="1.5"/>
+    <polygon points="336,26 282,26 282,42 318,42 318,78 336,78" fill="#334155" stroke="#94A3B8" stroke-width="1.5"/>
+    <polygon points="24,334 78,334 78,318 42,318 42,282 24,282" fill="#334155" stroke="#94A3B8" stroke-width="1.5"/>
+    <polygon points="336,334 282,334 282,318 318,318 318,282 336,282" fill="#334155" stroke="#94A3B8" stroke-width="1.5"/>
+    ${rivets}
+    <rect x="58" y="60" width="244" height="44" fill="#11161F" stroke="#94A3B8" stroke-width="2"/>
+    <rect x="78.5" y="64" width="2" height="5" fill="#28FF68"/>
+    <rect x="82" y="64" width="4" height="4" fill="#28FF68"/>
+    <circle cx="80" cy="83" r="11.5" fill="#FFB000" stroke="#D92B1E" stroke-width="2.5"/>
+    <text x="102" y="75" fill="#FFB000" font-family="monospace" font-weight="bold" font-size="8.8">YUZU HEAVY INDUSTRIES // 柚子重工</text>
+    <text x="102" y="87" fill="#FFFFFF" font-family="monospace" font-weight="bold" font-size="9.5">SEALED CARGO CRATE #${g.tokenId}</text>
+    <text x="102" y="98" fill="#00E5FF" font-family="monospace" font-weight="bold" font-size="7.5">FRAGILE // ERC-6551 MAINFRAME • CHAIN 57073</text>
+    <rect x="58" y="138" width="244" height="112" fill="#0B0F17" stroke="#64748B" stroke-width="2"/>
+    <rect x="68" y="146" width="224" height="16" fill="#2A0A10" stroke="#FF2A2A" stroke-width="1"/>
+    <rect x="74" y="151" width="6" height="6" fill="#FF2A2A"><animate attributeName="opacity" values="1;0.15;1" dur="2.2s" repeatCount="indefinite"/></rect>
+    <rect x="280" y="151" width="6" height="6" fill="#FFB000"><animate attributeName="opacity" values="0.15;1;0.15" dur="2.8s" repeatCount="indefinite"/></rect>
+    <text x="180" y="157" fill="#FF5555" font-family="monospace" font-weight="bold" font-size="8.5" text-anchor="middle">${st.unsealCommitted ? 'COMMIT LOCKED (BLK N+2) // FROZEN' : 'CRYPTO-LOCK ARMED // 未開封'}</text>
+    <text x="72" y="176" fill="#28FF68" font-family="monospace" font-weight="bold" font-size="8">${seedLine}</text>
+    <text x="72" y="190" fill="#00E5FF" font-family="monospace" font-weight="bold" font-size="8">STARTER RAM  : TIER-1 (150,000 $YUZU PERMANENT)</text>
+    <text x="72" y="204" fill="#FFB000" font-family="monospace" font-weight="bold" font-size="8">UNISWAP V4   : 0.030 WETH + 150K $YUZU (0x2880)</text>
+    <rect x="68" y="214" width="224" height="26" fill="#05080C" stroke="#1E293B" stroke-width="1"/>
+    <text x="180" y="225" fill="#E2E8F0" font-family="monospace" font-weight="bold" font-size="7.5" text-anchor="middle">ONE-SHOT UNSEAL (NO msg.sender • mod 999):</text>
+    <text x="180" y="235" fill="#FFB000" font-family="monospace" font-weight="bold" font-size="7.5" text-anchor="middle">1. commitUnseal() -&gt; 2. revealUnseal() (BLK N+3)</text>
+    <rect x="58" y="258" width="172" height="42" fill="#F8FAFC" stroke="#111315" stroke-width="2"/>
+    <g fill="#111315">
+      <rect x="66" y="264" width="4" height="22"/><rect x="74" y="264" width="6" height="22"/><rect x="84" y="264" width="2" height="22"/>
+      <rect x="90" y="264" width="6" height="22"/><rect x="100" y="264" width="8" height="22"/><rect x="112" y="264" width="3" height="22"/>
+      <rect x="120" y="264" width="6" height="22"/><rect x="130" y="264" width="4" height="22"/><rect x="138" y="264" width="8" height="22"/>
+      <rect x="150" y="264" width="3" height="22"/><rect x="158" y="264" width="6" height="22"/><rect x="168" y="264" width="8" height="22"/>
+      <rect x="180" y="264" width="4" height="22"/><rect x="188" y="264" width="6" height="22"/><rect x="198" y="264" width="3" height="22"/>
+      <rect x="206" y="264" width="6" height="22"/><rect x="216" y="264" width="4" height="22"/>
+    </g>
+    <rect x="62" y="264" width="164" height="2.5" fill="#FF1E1E">
+      <animate attributeName="y" values="264;284;264" dur="3.5s" repeatCount="indefinite"/>
+    </rect>
+    <text x="144" y="295" fill="#111315" font-family="monospace" font-weight="bold" font-size="7.5" text-anchor="middle">YZ98-CRATE-${g.tokenId}</text>
+    <g transform="translate(238,254)">
+      <rect x="0" y="0" width="64" height="46" fill="#FAF6EE" stroke="#D92B1E" stroke-width="2.5"/>
+      <text x="32" y="22" fill="#D92B1E" font-family="monospace" font-weight="bold" font-size="14" text-anchor="middle">未開封</text>
+      <text x="32" y="37" fill="#111315" font-family="monospace" font-weight="bold" font-size="7.5" text-anchor="middle">柚子重工</text>
+    </g>
+  </svg>`;
+}
+
+// ============================================================================
+// STATES 1–5: FULL PIXEL-ART PC-9801 WORKSTATION (100% PRESERVED ART + v4.7)
+// ============================================================================
+function buildWorkstationSVG(g) {
+  const uid = "u" + (buildWorkstationSVG._uid = (buildWorkstationSVG._uid || 0) + 1);
+  const phos = st.isGutted ? "#FF2A2A" : g.phos;
+  const wave = st.isGutted ? "#FF2A2A" : g.wave;
+  const stamp = st.isGutted ? "空" : g.stamp;
+  const kanji = st.isGutted ? "廃棄" : g.kanji;
+  const ramMult = RAM_MULTS[st.ramTier];
+  const combined = st.isGutted ? "0.00" : (g.mult * ramMult).toFixed(2);
+  const viewBox = st.deckZoom ? "18 205 324 140" : "0 0 360 360";
+
+  const isHQ = (g.id === 5);
+  const isProto = (g.id === 4);
+  const isLab = (g.id === 3);
+
+  const frameStroke = isHQ ? "#D4AF37" : (isProto ? "#FFFFFF" : (isLab ? "#8CE8FF" : "#334155"));
+  const bevelLight  = isHQ ? "#FFE066" : (isProto ? "#FFFFFF" : (isLab ? "#8CE8FF" : "#94A3B8"));
+  const bevelDark   = isHQ ? "#8A6D1B" : (isProto ? "#64748B" : (isLab ? "#0E2229" : "#0F172A"));
+  const rivetFill   = isHQ ? "#FFE066" : (isProto ? "#F8FAFC" : (isLab ? "#8CE8FF" : "#64748B"));
+  const ventFill    = isHQ ? "#D4AF37" : (isProto ? "#64748B" : (isLab ? "#102830" : "#1E293B"));
+  const ventHi      = isHQ ? "#FFE066" : (isProto ? "#FFFFFF" : (isLab ? "#5CE1E6" : "#475569"));
+  const bodyFill    = isHQ ? `url(#founderBodyGrad_${uid})` : (isProto ? `url(#protoBodyGrad_${uid})` : g.body);
+  const faceFill    = isHQ ? `url(#founderFaceGrad_${uid})` : (isProto ? `url(#protoFaceGrad_${uid})` : g.face);
+
+  let vents = "";
+  for (let y = 42; y <= 182; y += 6) {
+    vents += `<rect x="47" y="${y}" width="8" height="2" fill="${ventFill}"/>`;
+    vents += `<rect x="47" y="${y+2}" width="4" height="1" fill="${ventHi}"/>`;
+    vents += `<rect x="305" y="${y}" width="8" height="2" fill="${ventFill}"/>`;
+    vents += `<rect x="309" y="${y+2}" width="4" height="1" fill="${ventHi}"/>`;
+    vents += `<rect x="42" y="${y}" width="2" height="3" fill="${bevelDark}"/>`;
+    vents += `<rect x="316" y="${y}" width="2" height="3" fill="${bevelDark}"/>`;
+  }
+
+  let chassisHardware = `
+    <rect x="45" y="21" width="270" height="2" fill="${bevelLight}" fill-opacity="0.85"/>
+    <rect x="45" y="21" width="2" height="188" fill="${bevelLight}" fill-opacity="0.65"/>
+    <rect x="45" y="207" width="270" height="2" fill="${bevelDark}"/>
+    <rect x="313" y="21" width="2" height="188" fill="${bevelDark}"/>
+    <polygon points="44,20 60,20 60,24 48,24 48,36 44,36" fill="${frameStroke}"/>
+    <polygon points="316,20 300,20 300,24 312,24 312,36 316,36" fill="${frameStroke}"/>
+    <polygon points="44,210 60,210 60,206 48,206 48,194 44,194" fill="${frameStroke}"/>
+    <polygon points="316,210 300,210 300,206 312,206 312,194 316,194" fill="${frameStroke}"/>
+    <rect x="49" y="25" width="3" height="3" fill="${rivetFill}"/><rect x="50" y="26" width="1" height="1" fill="#111"/>
+    <rect x="308" y="25" width="3" height="3" fill="${rivetFill}"/><rect x="309" y="26" width="1" height="1" fill="#111"/>
+    <rect x="49" y="201" width="3" height="3" fill="${rivetFill}"/><rect x="50" y="202" width="1" height="1" fill="#111"/>
+    <rect x="308" y="201" width="3" height="3" fill="${rivetFill}"/><rect x="309" y="202" width="1" height="1" fill="#111"/>
+    <rect x="64" y="193" width="42" height="10" fill="#0F141C" stroke="${bevelDark}" stroke-width="1"/>
+    <rect x="67" y="196" width="4" height="4" fill="${st.isGutted ? '#2D3748' : '#28FF68'}"/>
+    <rect x="74" y="196" width="4" height="4" fill="${st.isGutted ? '#2D3748' : '#FFB000'}"/>
+    <rect x="81" y="196" width="8" height="4" fill="${frameStroke}"/>
+    <rect x="92" y="196" width="10" height="4" fill="#475569"/>
+    <line x1="112" y1="198" x2="246" y2="198" stroke="${bevelDark}" stroke-width="2"/>
+    <line x1="112" y1="200" x2="246" y2="200" stroke="${bevelLight}" stroke-opacity="0.45" stroke-width="1"/>
+    <rect x="254" y="194" width="12" height="7" fill="#1E293B" stroke="${frameStroke}" stroke-width="1"/>
+    <rect x="257" y="195" width="2" height="5" fill="${bevelLight}"/><rect x="261" y="195" width="2" height="5" fill="${bevelLight}"/>
+    <rect x="270" y="194" width="12" height="7" fill="#1E293B" stroke="${frameStroke}" stroke-width="1"/>
+    <rect x="273" y="195" width="2" height="5" fill="${bevelLight}"/><rect x="277" y="195" width="2" height="5" fill="${bevelLight}"/>
+    <rect x="286" y="194" width="12" height="7" fill="${st.isGutted ? '#2D3748' : '#D92B1E'}" stroke="#111" stroke-width="1"/>
+    <polygon points="24,226 40,226 40,230 28,230 28,242 24,242" fill="${frameStroke}"/>
+    <polygon points="336,226 320,226 320,230 332,230 332,242 336,242" fill="${frameStroke}"/>
+    <polygon points="24,332 40,332 40,328 28,328 28,316 24,316" fill="${frameStroke}"/>
+    <polygon points="336,332 320,332 320,328 332,328 332,316 336,316" fill="${frameStroke}"/>
+  `;
+
+  if (isHQ) {
+    chassisHardware += `
+      <rect x="56" y="12" width="248" height="3" fill="#FFE066"/>
+      <rect x="60" y="37" width="240" height="2" fill="#D4AF37"/>
+      <rect x="60" y="187" width="240" height="2" fill="#D4AF37"/>
+      <rect x="30" y="231" width="300" height="2" fill="#FFE066"/>
+      <rect x="30" y="325" width="300" height="2" fill="#D4AF37"/>
+      <rect x="152" y="193" width="56" height="10" fill="#0D1017" stroke="#D4AF37" stroke-width="1"/>
+      <text x="180" y="200.5" fill="#FFE066" font-family="monospace" font-weight="bold" font-size="6.8" text-anchor="middle">★ FOUNDER #0000 ★</text>
+    `;
+  }
+
+  let protoSheenOverlay = "";
+  if (isProto) {
+    protoSheenOverlay = `
+      <g fill="#FFFFFF">
+        <rect x="52" y="14" width="6" height="2"/><rect x="54" y="12" width="2" height="6"/>
+        <rect x="302" y="14" width="6" height="2"/><rect x="304" y="12" width="2" height="6"/>
+        <rect x="32" y="229" width="6" height="2"/><rect x="34" y="227" width="2" height="6"/>
+      </g>
+      <g clip-path="url(#chassis_clip_${uid})">
+        <polygon points="-140,0 -85,0 35,360 -20,360" fill="url(#sheenGrad_${uid})">
+          <animateTransform attributeName="transform" type="translate" values="0,0; 520,0; 520,0" keyTimes="0; 0.45; 1" dur="4.5s" repeatCount="indefinite"/>
+        </polygon>
+      </g>
+    `;
+  } else if (isHQ) {
+    protoSheenOverlay = `
+      <g fill="#FFF3A8">
+        <rect x="51" y="14" width="7" height="2"><animate attributeName="opacity" values="1;0.25;1" dur="2.1s" repeatCount="indefinite"/></rect>
+        <rect x="53.5" y="11.5" width="2" height="7"><animate attributeName="opacity" values="1;0.25;1" dur="2.1s" repeatCount="indefinite"/></rect>
+        <rect x="302" y="14" width="7" height="2"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.6s" repeatCount="indefinite"/></rect>
+        <rect x="304.5" y="11.5" width="2" height="7"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.6s" repeatCount="indefinite"/></rect>
+        <rect x="31" y="229" width="7" height="2"><animate attributeName="opacity" values="1;0.2;1" dur="2.4s" repeatCount="indefinite"/></rect>
+        <rect x="33.5" y="226.5" width="2" height="7"><animate attributeName="opacity" values="1;0.2;1" dur="2.4s" repeatCount="indefinite"/></rect>
+        <rect x="322" y="229" width="7" height="2"><animate attributeName="opacity" values="0.25;1;0.25" dur="2.8s" repeatCount="indefinite"/></rect>
+        <rect x="324.5" y="226.5" width="2" height="7"><animate attributeName="opacity" values="0.25;1;0.25" dur="2.8s" repeatCount="indefinite"/></rect>
+      </g>
+      <g clip-path="url(#chassis_clip_${uid})">
+        <polygon points="-150,0 -80,0 45,360 -25,360" fill="url(#founderGoldSheen_${uid})">
+          <animateTransform attributeName="transform" type="translate" values="0,0; 530,0; 530,0" keyTimes="0; 0.48; 1" dur="4.5s" repeatCount="indefinite"/>
+        </polygon>
+      </g>
+    `;
+  }
+
+  if (isLab) {
+    chassisHardware += `
+      <rect x="148" y="193" width="64" height="10" fill="#0B1F26" stroke="#8CE8FF" stroke-width="1"/>
+      <text x="180" y="200.5" fill="#33FF77" font-family="monospace" font-weight="bold" font-size="6.5" text-anchor="middle">CLEANROOM LAB</text>
+    `;
+  }
+
+  let scanlines = "";
+  for (let y = 44; y < 180; y += 4) {
+    scanlines += `<rect x="66" y="${y}" width="228" height="1" fill="#000000" fill-opacity="0.28"/>`;
+  }
+
+  const heights = [12, 24, 16, 28, 18, 25, 14, 22];
+  let bars = "";
+  for (let i = 0; i < 8; i++) {
+    const bx = 193 + i * 11;
+    const h1 = heights[i];
+    const h2 = (i % 2 === 0) ? 8 : 26;
+    const dur = (2.00 + i * 0.20).toFixed(2) + "s";
+    bars += `<rect x="${bx}" y="${112-h1}" width="8" height="${h1}" fill="${wave}" fill-opacity="0.38">
+      <animate attributeName="y" values="${112-h1};${112-h2};${112-h1}" dur="${dur}" repeatCount="indefinite"/>
+      <animate attributeName="height" values="${h1};${h2};${h1}" dur="${dur}" repeatCount="indefinite"/>
+    </rect>`;
+  }
+
+  let neckLeds = "";
+  for (let i = 0; i < 8; i++) {
+    const lx = 118 + i * 16;
+    const delay = (i * 0.25).toFixed(2) + "s";
+    neckLeds += `<rect x="${lx}" y="211" width="10" height="4" fill="${phos}">
+      <animate attributeName="opacity" values="1;0.18;1" dur="2.4s" begin="${delay}" repeatCount="indefinite"/>
+    </rect>`;
+  }
+
+  const smdSpd = ["1.8s", "2.3s", "2.0s", "2.8s", "2.5s"];
+  let ramSticks = "";
+  for (let i = 0; i < 5; i++) {
+    const rx = i * 23;
+    const active = (i < st.ramTier) && !st.isGutted;
+    const bladeFill = active ? phos : "#1E293B";
+    ramSticks += `
+      <rect x="${rx}" y="0" width="19" height="15" fill="#0B0F17" stroke="#334155" stroke-width="1"/>
+      <rect x="${rx+2}" y="2" width="15" height="9" fill="${bladeFill}" fill-opacity="${active ? '0.9' : '0.25'}"/>
+      <rect x="${rx+3}" y="13" width="3" height="3" fill="${st.isGutted ? '#2D3748' : '#FFB000'}"/>
+      <rect x="${rx+8}" y="13" width="3" height="3" fill="${st.isGutted ? '#2D3748' : '#FFB000'}"/>
+      <rect x="${rx+13}" y="13" width="3" height="3" fill="${st.isGutted ? '#2D3748' : '#FFB000'}"/>
+      ${active ? `<rect x="${rx+6}" y="3" width="6" height="3" fill="#FFFFFF">
+        <animate attributeName="fill" values="#FFFFFF;${wave};#111315;#FFFFFF" dur="${smdSpd[i]}" repeatCount="indefinite"/>
+      </rect>` : ''}`;
+  }
+
+  let aiGrid = "";
+  const aiCols = ["#28FF68", "#00E5FF", "#FFB000", "#28FF68"];
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 4; c++) {
+      const mx = 189 + c * 9;
+      const my = 248 + r * 6;
+      const dur = (1.80 + ((r * 4 + c) % 5) * 0.35).toFixed(2) + "s";
+      const isLit = st.aiActive && !st.isGutted && st.boltState === "UNBOLTED" && !st.panicFrozen;
+      const cellFill = isLit ? aiCols[(r + c) % 4] : "#1E293B";
+      aiGrid += `<rect x="${mx}" y="${my}" width="6" height="4" fill="${cellFill}">
+        ${isLit ? `<animate attributeName="opacity" values="1;0.15;1" dur="${dur}" repeatCount="indefinite"/>` : ''}
+      </rect>`;
+    }
+  }
+
+  const staleTag = (!st.nyseLive && st.seedMode === "NON_US_XSTOCK") ? " [STALE]" : "";
+  const liquidNavVal = st.isGutted ? 0 : (g.seedUsd + g.eqUsd + g.crUsd);
+  const ramLockedK = st.isGutted ? 0 : (RAM_LOCKED_YUZU[st.ramTier] / 1000);
+
+  const statusText = st.boltState === "BOLTED"
+    ? `BOLTED (EPOCH ${st.boltEpoch}) // FROZEN FOR SALE`
+    : (st.boltState === "UNBOLTING"
+      ? `UNBOLTING (24H DELAY) // VAULT FROZEN`
+      : (st.isGutted
+        ? "POWER OFF // SEED & RAM FORFEITED [空 0.00x]"
+        : (st.panicFrozen
+          ? "FROZEN // COLD GUARDIAN PANIC LOCK"
+          : `ONLINE // WEIGHT: ${combined}x • LOSS: ${st.lossUsedBps}/300bps`)));
+
+  // Interactive Lower-Right SVG Power Rocker Switch (id="svgPowerSwitch_${uid}" onclick="toggleSeedRaid()")
+  const powerRockerSvg = st.isGutted
+    ? `<g id="svgPowerSwitch_${uid}" transform="translate(278,274)" style="cursor:pointer;" onclick="toggleSeedRaid()">
+        <title>Mainframe Power OFF (Seed Raided 空) — Click to Restore Power</title>
+        <rect x="0" y="0" width="46" height="46" fill="#12161C" stroke="#090B0E" stroke-width="1.5"/>
+        <rect x="6" y="4" width="34" height="3" fill="#080A0D"/>
+        <rect x="6" y="7" width="34" height="23" fill="#1C2026" stroke="#2D3748" stroke-width="1"/>
+        <circle cx="23" cy="18.5" r="5.5" fill="none" stroke="#525866" stroke-width="2"/>
+        <rect x="19" y="34" width="8" height="5" fill="#2D3748" stroke="#0F1318" stroke-width="0.8"/>
+        <text x="23" y="44" fill="#64748B" font-family="monospace" font-weight="bold" font-size="6.2" text-anchor="middle">PWR OFF</text>
+      </g>`
+    : `<g id="svgPowerSwitch_${uid}" transform="translate(278,274)" style="cursor:pointer;" onclick="toggleSeedRaid()">
+        <title>Mainframe Power ON (|) — Click to Simulate Seed Raid Shutoff</title>
+        <rect x="0" y="0" width="46" height="46" fill="#1E293B" stroke="#0F172A" stroke-width="1.5"/>
+        <rect x="6" y="6" width="34" height="24" fill="#D92B1E" stroke="#FCA5A5" stroke-width="1"/>
+        <rect x="8" y="8" width="30" height="8" fill="#FF3B30" fill-opacity="0.45"/>
+        <line x1="23" y1="10" x2="23" y2="24" stroke="#FFFFFF" stroke-width="2.2"/>
+        <rect x="19" y="34" width="8" height="5" fill="#28FF68">
+          <animate attributeName="opacity" values="1;0.3;1" dur="2.6s" repeatCount="indefinite"/>
+        </rect>
+        <text x="23" y="44" fill="#CBD5E1" font-family="monospace" font-weight="bold" font-size="6.2" text-anchor="middle">PWR ON</text>
+      </g>`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="100%" height="100%" shape-rendering="crispEdges">
+    <defs>
+      <clipPath id="tk_c_${uid}"><rect x="73" y="128" width="214" height="24"/></clipPath>
+      <clipPath id="sc_c_${uid}"><rect x="66" y="42" width="228" height="140"/></clipPath>
+      <clipPath id="chassis_clip_${uid}">
+        <rect x="44" y="20" width="272" height="190"/>
+        <rect x="24" y="226" width="312" height="106"/>
+      </clipPath>
+      <linearGradient id="protoBodyGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F1F5F9"/>
+        <stop offset="30%" stop-color="#CBD5E1"/>
+        <stop offset="52%" stop-color="#FFFFFF"/>
+        <stop offset="75%" stop-color="#94A3B8"/>
+        <stop offset="100%" stop-color="#E2E8F0"/>
+      </linearGradient>
+      <linearGradient id="protoFaceGrad_${uid}" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#CBD5E1"/>
+        <stop offset="45%" stop-color="#F8FAFC"/>
+        <stop offset="60%" stop-color="#94A3B8"/>
+        <stop offset="100%" stop-color="#E2E8F0"/>
+      </linearGradient>
+      <linearGradient id="sheenGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+        <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+        <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="founderBodyGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1E222D"/>
+        <stop offset="28%" stop-color="#15181F"/>
+        <stop offset="52%" stop-color="#38301E"/>
+        <stop offset="76%" stop-color="#15181F"/>
+        <stop offset="100%" stop-color="#292419"/>
+      </linearGradient>
+      <linearGradient id="founderFaceGrad_${uid}" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#1C2029"/>
+        <stop offset="48%" stop-color="#2E291B"/>
+        <stop offset="65%" stop-color="#15181F"/>
+        <stop offset="100%" stop-color="#262218"/>
+      </linearGradient>
+      <linearGradient id="founderGoldSheen_${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#D4AF37" stop-opacity="0"/>
+        <stop offset="35%" stop-color="#D4AF37" stop-opacity="0.24"/>
+        <stop offset="52%" stop-color="#FFF3A8" stop-opacity="0.46"/>
+        <stop offset="70%" stop-color="#FFB000" stop-opacity="0.24"/>
+        <stop offset="100%" stop-color="#D4AF37" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+
+    <rect width="360" height="360" fill="#06080E"/>
+    <rect x="16" y="332" width="328" height="12" fill="#020306"/>
+
+    <!-- UPPER MONITOR -->
+    <polygon points="56,10 304,10 316,20 44,20" fill="${g.roof}" stroke="${frameStroke}" stroke-width="1"/>
+    <rect x="44" y="20" width="272" height="190" fill="${bodyFill}" stroke="${frameStroke}" stroke-width="2"/>
+    <rect x="58" y="24" width="244" height="13" fill="${g.hdr}" stroke="${frameStroke}" stroke-width="1"/>
+    <rect x="65.9" y="25.2" width="1.1" height="1.8" fill="${st.isGutted ? '#2D3748' : '#28FF68'}"/>
+    <rect x="67.7" y="25.2" width="1.6" height="1.6" fill="${st.isGutted ? '#2D3748' : '#28FF68'}"/>
+    <circle cx="66.5" cy="31" r="3" fill="${st.isGutted ? '#2D3748' : '#FFB000'}" stroke="${st.isGutted ? '#1E293B' : '#D92B1E'}" stroke-width="1.1"/>
+    <text x="74" y="33" fill="${g.hdrTxt}" font-family="monospace" font-weight="bold" font-size="7.5">YUZU HEAVY IND // 柚子重工</text>
+    <text x="298" y="33" fill="${g.hdrTxt}" font-family="monospace" font-weight="bold" font-size="7.5" text-anchor="end">TOKYO-1998</text>
+    ${vents}
+
+    <rect x="60" y="38" width="240" height="150" fill="${g.bezel}" stroke="${isHQ ? '#D4AF37' : '#0F172A'}" stroke-width="2"/>
+    <rect x="64" y="40" width="232" height="144" fill="#03060A"/>
+
+    <g clip-path="url(#sc_c_${uid})">
+      <rect x="66" y="42" width="228" height="140" fill="${st.isGutted ? '#090203' : g.scr}"/>
+      <rect x="72" y="46" width="216" height="13" fill="${phos}"/>
+      <text x="180" y="55.5" fill="#04080E" font-family="monospace" font-weight="bold" font-size="8.1" text-anchor="middle">YUZU-98 #${g.tokenId} // ${kanji} (${st.isGutted ? '0.00' : g.mult.toFixed(2)}x)</text>
+      <text x="73" y="69" fill="#FFFFFF" font-family="monospace" font-weight="bold" font-size="8.2">LIQUID NAV${staleTag}</text>
+      <line x1="73" y1="72" x2="184" y2="72" stroke="${phos}" stroke-opacity="0.6"/>
+      <text x="73" y="83" fill="${phos}" font-family="monospace" font-weight="bold" font-size="7.8">LIQUID : </text>
+      <text x="122" y="83" fill="${st.isGutted ? '#FF2A2A' : '#33FF77'}" font-family="monospace" font-weight="bold" font-size="7.8">$${liquidNavVal.toLocaleString()} USD</text>
+      <text x="73" y="93" fill="${phos}" font-family="monospace" font-weight="bold" font-size="7.8">SEED   : </text>
+      <text x="122" y="93" fill="${st.isGutted ? '#FF2A2A' : '#E2F1FF'}" font-family="monospace" font-weight="bold" font-size="7.6">${st.isGutted ? 'RAIDED (空)' : st.seedMode}</text>
+      <text x="73" y="103" fill="${phos}" font-family="monospace" font-weight="bold" font-size="7.8">CRYPTO : </text>
+      <text x="122" y="103" fill="${st.isGutted ? '#FF2A2A' : '#FFB000'}" font-family="monospace" font-weight="bold" font-size="7.8">$${g.crUsd.toLocaleString()} USD</text>
+      <text x="73" y="113" fill="${phos}" font-family="monospace" font-weight="bold" font-size="7.8">NFT BAY: </text>
+      <text x="122" y="113" fill="${st.isGutted ? '#FF2A2A' : '#FF6B6B'}" font-family="monospace" font-weight="bold" font-size="7.8">QUOTRON #${g.quotronId}</text>
+
+      <!-- Oscilloscope Box (Flatlines to points="192,94 286,94" when Seed Raided) -->
+      <rect x="190" y="63" width="98" height="50" fill="#02080C" stroke="${phos}" stroke-width="1"/>
+      ${st.isGutted ? '' : bars}
+      ${st.isGutted
+        ? `<polyline fill="none" stroke="#FF2A2A" stroke-width="2" points="192,94 286,94"/>`
+        : `<polyline fill="none" stroke="#FFFFFF" stroke-width="2" points="192,94 202,94 208,70 216,108 224,67 233,104 242,84 252,92 264,86 276,78 286,75">
+            <animate attributeName="points" dur="3.2s" repeatCount="indefinite"
+              values="192,94 202,94 208,70 216,108 224,67 233,104 242,84 252,92 264,86 276,78 286,75;192,94 202,86 208,104 216,68 224,106 233,72 242,96 252,80 264,94 276,84 286,72;192,94 202,94 208,70 216,108 224,67 233,104 242,84 252,92 264,86 276,78 286,75"/>
+          </polyline>`}
+
+      <rect x="72" y="127" width="216" height="25" fill="#02090D" stroke="${phos}" stroke-width="1"/>
+      <svg x="73" y="128" width="214" height="24" viewBox="0 0 214 24" overflow="hidden">
+        <text x="216" y="9" fill="${st.isGutted ? '#FF2A2A' : '#28FF68'}" font-family="monospace" font-weight="bold" font-size="7.5">${st.isGutted ? 'SYSTEM HALTED // SEED & PERMANENT RAM FORFEITED TO POOL (0.00x)' : 'SECURITY-CLEARED CORE (9 ASSETS / 28 ROUTES) :: WETH • kBTC • USDG • wSPYx • wNVDAx • wSPCXx • wPLTRx • wTSLAx • wAAPLx • 48H PIPELINE: wMSTRx • wNFLXx • QUOTRONS V4 • GOLD XAUT0 • YUZUECODESK'}
+          <animate attributeName="x" values="216;-800" dur="24s" repeatCount="indefinite"/>
+        </text>
+        <text x="216" y="20" fill="${st.isGutted ? '#FF2A2A' : '#FFB000'}" font-family="monospace" font-weight="bold" font-size="7.5">SLOT-3 AI :: ${st.aiActive ? st.aiPlugin + ' (' + st.aiSessionKeyAddr + ')' : 'OFF'} • SLOT-4 :: ${g.slot4} • RECOVERY ${st.recoveryAddress} • BOLT EPOCH ${st.boltEpoch}
+          <animate attributeName="x" values="216;-520" dur="19s" repeatCount="indefinite"/>
+        </text>
+      </svg>
+
+      <rect x="72" y="155" width="216" height="11" fill="#07222C"/>
+      <text x="180" y="163" fill="${st.isGutted || st.panicFrozen ? '#FF2A2A' : (st.boltState !== 'UNBOLTED' ? '#FFB000' : '#33FF77')}" font-family="monospace" font-weight="bold" font-size="7.3" text-anchor="middle">${statusText}</text>
+      <text x="73" y="176" fill="${st.isGutted ? '#FF2A2A' : '#33FF77'}" font-family="monospace" font-weight="bold" font-size="7.4">A:\\YUZU_HI&gt; ${st.isGutted ? 'ERR_SEED_GUTTED // POWER_OFF (空)' : 'OMNI_VAULT_OS v5.0 READY • 100% BURN'}</text>
+      ${scanlines}
+    </g>
+
+    <!-- CENTERED MONITOR-TO-DECK SWIVEL PEDESTAL & INTEGRATED C-BUS TELEMETRY BRIDGE (x=180) -->
+    <polygon points="94,210 266,210 282,226 78,226" fill="${bodyFill}" stroke="${frameStroke}" stroke-width="1.5"/>
+    <rect x="112" y="210" width="136" height="7" fill="#1E293B" stroke="#0F172A" stroke-width="1"/>
+    ${st.isGutted ? '' : neckLeds}
+    <rect x="86" y="217" width="188" height="9" fill="#0F141C" stroke="${frameStroke}" stroke-width="1"/>
+    <rect x="90" y="219" width="4" height="5" fill="${rivetFill}"/>
+    <rect x="266" y="219" width="4" height="5" fill="${rivetFill}"/>
+    <text x="98" y="223.5" fill="#94A3B8" font-family="monospace" font-weight="bold" font-size="5.5">C-BUS</text>
+    <rect x="122" y="219" width="116" height="5" fill="#05070B" stroke="#1E293B" stroke-width="0.8"/>
+    <rect x="124" y="220" width="${st.isGutted ? '8' : '112'}" height="3" fill="${st.isGutted ? '#2D3748' : phos}">
+      ${st.isGutted ? '' : `<animate attributeName="x" values="124;196;140;124" dur="18s" repeatCount="indefinite"/>
+      <animate attributeName="width" values="112;40;96;112" dur="18s" repeatCount="indefinite"/>`}
+    </rect>
+    <text x="262" y="223.5" fill="#94A3B8" font-family="monospace" font-weight="bold" font-size="5.5" text-anchor="end">98MHz</text>
+
+    <!-- LOWER PC-9801 CPU DECK -->
+    <rect x="24" y="226" width="312" height="106" fill="${bodyFill}" stroke="${frameStroke}" stroke-width="2"/>
+    <rect x="30" y="232" width="300" height="94" fill="${faceFill}" stroke="${isHQ ? '#D4AF37' : '#475569'}" stroke-width="1"/>
+
+    ${chassisHardware}
+    ${protoSheenOverlay}
+
+    <!-- Left Nameplate + Keylock + Turbo + 98 MHz LED -->
+    <rect x="36" y="237" width="142" height="32" fill="#0B0F17" stroke="${frameStroke}" stroke-width="1.5"/>
+    <rect x="49.2" y="240.5" width="1.6" height="3.5" fill="${st.isGutted ? '#2D3748' : '#28FF68'}"/>
+    <rect x="52" y="240.5" width="3" height="3" fill="${st.isGutted ? '#2D3748' : '#28FF68'}"/>
+    <circle cx="50" cy="254" r="7.8" fill="${st.isGutted ? '#2D3748' : '#FFB000'}" stroke="${st.isGutted ? '#1E293B' : '#D92B1E'}" stroke-width="2"/>
+    <text x="62" y="249" fill="${isHQ ? '#FFE066' : '#FFB000'}" font-family="monospace" font-weight="bold" font-size="7.2">YUZU HEAVY IND</text>
+    <text x="62" y="261" fill="#FFFFFF" font-family="monospace" font-weight="bold" font-size="8.6">柚子 // ${kanji}</text>
+
+    <rect x="144" y="240" width="30" height="26" fill="#05080C" stroke="${bevelDark}" stroke-width="1"/>
+    <circle cx="151" cy="247" r="4" fill="${isHQ ? '#FFE066' : '#94A3B8'}" stroke="#111" stroke-width="1"/>
+    <rect x="150" y="245" width="2" height="4" fill="#111315"/>
+    <rect x="146" y="255" width="8" height="7" fill="${isHQ ? '#D4AF37' : '#334155'}" stroke="#111" stroke-width="1"/>
+    <rect x="148" y="257" width="4" height="3" fill="${st.isGutted ? '#2D3748' : '#28FF68'}"/>
+    <rect x="157" y="242" width="15" height="20" fill="#020406" stroke="#1E293B" stroke-width="1"/>
+    <text x="164.5" y="252" fill="${st.isGutted ? '#64748B' : phos}" font-family="monospace" font-weight="bold" font-size="7.8" text-anchor="middle">${st.isGutted ? '--' : '98'}</text>
+    <text x="164.5" y="260" fill="${st.isGutted ? '#475569' : '#FFB000'}" font-family="monospace" font-weight="bold" font-size="5" text-anchor="middle">MHz</text>
+
+    <!-- Center Slot-3 AI Neural Matrix -->
+    <rect x="184" y="237" width="46" height="32" fill="#060B10" stroke="${frameStroke}" stroke-width="1.5"/>
+    <text x="207" y="245" fill="${(st.aiActive && !st.isGutted) ? '#00E5FF' : '#475569'}" font-family="monospace" font-weight="bold" font-size="6.3" text-anchor="middle">${(st.aiActive && !st.isGutted && st.boltState === 'UNBOLTED' && !st.panicFrozen) ? 'AI:' + (st.aiPlugin === 'CUSTOM' ? 'CUST' : st.aiPlugin) : 'AI:OFF'}</text>
+    ${aiGrid}
+
+    <!-- Upper-Right Dual 3.5" Floppy Disk Drives (DRIVE A: & DRIVE B:) -->
+    <rect x="234" y="237" width="90" height="32" fill="#334155" stroke="${frameStroke}" stroke-width="1.5"/>
+    <rect x="237" y="239" width="84" height="12" fill="#1E293B" stroke="#0F172A" stroke-width="1"/>
+    <text x="240" y="247" fill="#94A3B8" font-family="monospace" font-weight="bold" font-size="5.5">A:</text>
+    <rect x="249" y="241" width="52" height="5" fill="#05080C" stroke="#0F172A" stroke-width="0.8"/>
+    <rect x="253" y="242" width="24" height="3" fill="#0F172A"/>
+    <rect x="278" y="241" width="12" height="5" fill="#FFB000"/>
+    <rect x="282" y="242" width="3" height="3" fill="#111315"/>
+    <rect x="303" y="241" width="9" height="5" fill="${isHQ ? '#D4AF37' : '#64748B'}" stroke="#0F172A" stroke-width="0.8"/>
+    <rect x="314" y="242" width="4" height="3" fill="${st.isGutted ? '#1E293B' : '#28FF68'}">
+      ${st.isGutted ? '' : `<animate attributeName="opacity" values="1;0.15;1;0.8;0.2;1" dur="2.1s" repeatCount="indefinite"/>`}
+    </rect>
+    <rect x="249" y="248" width="52" height="1.5" fill="#0B0F17"/>
+
+    <rect x="237" y="254" width="84" height="12" fill="#1E293B" stroke="#0F172A" stroke-width="1"/>
+    <text x="240" y="262" fill="#94A3B8" font-family="monospace" font-weight="bold" font-size="5.5">B:</text>
+    <rect x="249" y="256" width="52" height="5" fill="#05080C" stroke="#0F172A" stroke-width="0.8"/>
+    <rect x="253" y="257" width="24" height="3" fill="#0F172A"/>
+    <rect x="278" y="256" width="12" height="5" fill="#00E5FF"/>
+    <rect x="282" y="257" width="3" height="3" fill="#111315"/>
+    <rect x="303" y="256" width="9" height="5" fill="${isHQ ? '#D4AF37' : '#64748B'}" stroke="#0F172A" stroke-width="0.8"/>
+    <rect x="314" y="257" width="4" height="3" fill="${st.isGutted ? '#1E293B' : '#FF3B3B'}">
+      ${st.isGutted ? '' : `<animate attributeName="opacity" values="0.2;1;0.15;0.9;0.2" dur="2.7s" repeatCount="indefinite"/>`}
+    </rect>
+    <rect x="249" y="263" width="52" height="1.5" fill="#0B0F17"/>
+
+    <!-- 5-Slot Permanent RAM Bank & 32s Slow BUS IO Bar -->
+    <rect x="36" y="274" width="194" height="46" fill="#141A24" stroke="#334155" stroke-width="1.5"/>
+    <text x="42" y="283" fill="#E2E8F0" font-family="monospace" font-weight="bold" font-size="6.9">SLOT-1 RAM [T${st.ramTier}: ${ramLockedK}k $YUZU • ${st.isGutted ? '0.00' : ramMult.toFixed(2)}x]</text>
+    <g transform="translate(42,286)">${ramSticks}</g>
+
+    <text x="42" y="313" fill="#94A3B8" font-family="monospace" font-weight="bold" font-size="6.5">BUS IO</text>
+    <rect x="72" y="307" width="150" height="7" fill="#070A0F" stroke="#1E293B" stroke-width="1"/>
+    <rect x="74" y="309" width="${st.isGutted ? '6' : '146'}" height="3" fill="${st.isGutted ? '#2D3748' : phos}">
+      ${st.isGutted ? '' : `<animate attributeName="width" values="14;146;42;128;14" dur="32s" repeatCount="indefinite"/>`}
+    </rect>
+
+    <!-- Vermilion Hanko Seal Stamp (Changes to 空 when gutted) -->
+    <g transform="translate(235,274)">
+      <rect x="0" y="0" width="38" height="46" fill="#FAF5EA" stroke="#D92B1E" stroke-width="2"/>
+      <text x="19" y="25" fill="#D92B1E" font-family="monospace" font-weight="bold" font-size="18" text-anchor="middle">${stamp}</text>
+      <text x="19" y="39" fill="#111315" font-family="monospace" font-weight="bold" font-size="6.8" text-anchor="middle">検印済</text>
+    </g>
+
+    <!-- Directly Clickable SVG Power Rocker Switch -->
+    ${powerRockerSvg}
+  </svg>`;
+}
+
+function renderStage() {
+  const g = SPECIMENS[st.grade];
+  document.getElementById("nftStage").innerHTML = (st.grade === 0) ? buildCrateSVG(g) : buildWorkstationSVG(g);
+
+  const idTag = document.getElementById("stageIdTag");
+  const nameTag = document.getElementById("stageNameTag");
+  const wtTag = document.getElementById("stageWeightTag");
+  const raidBtn = document.getElementById("raidBtn");
+
+  if (st.grade === 0) {
+    idTag.textContent = "STATE 0";
+    nameTag.textContent = "未開封 SEALED CARGO CRATE";
+    wtTag.textContent = "UNSEAL: BLK N+3";
+    wtTag.style.color = "var(--ink-muted)";
+  } else {
+    const w = st.isGutted ? "0.00x (RAIDED)" : (g.mult * RAM_MULTS[st.ramTier]).toFixed(2) + "x";
+    idTag.textContent = "#" + g.tokenId;
+    nameTag.textContent = (st.isGutted ? "廃棄 " : g.kanji + " ") + g.nameEn.replace("_", " ");
+    wtTag.textContent = "WEIGHT: " + w;
+    wtTag.style.color = st.isGutted ? "var(--vermilion)" : "var(--forest)";
+  }
+
+  const order = [5, 4, 3, 2, 1, 0];
+  document.querySelectorAll("#gradeBar .g-btn").forEach((b, i) => {
+    b.classList.toggle("active", order[i] === st.grade);
+  });
+
+  if (raidBtn) {
+    raidBtn.classList.toggle("raid-on", st.isGutted);
+    raidBtn.textContent = st.isGutted ? "[ POWER: OFF (空) — RESTORE ]" : "[ POWER: ON (|) — TEST RAID ]";
+  }
+}
+
+function selectSpecimen(grade) {
+  st.grade = parseInt(grade, 10);
+  if (st.grade === 0) st.deckZoom = false;
+  document.getElementById("loupeBtn").classList.toggle("active", st.deckZoom);
+  document.getElementById("loupeBtn").textContent = st.deckZoom ? "[ 1× FULL VIEW ]" : "[ 2× DECK LOUPE ]";
+  renderStage();
+}
+
+function toggleLoupe() {
+  if (st.grade === 0) return;
+  st.deckZoom = !st.deckZoom;
+  const btn = document.getElementById("loupeBtn");
+  btn.classList.toggle("active", st.deckZoom);
+  btn.textContent = st.deckZoom ? "[ 1× FULL VIEW ]" : "[ 2× DECK LOUPE ]";
+  renderStage();
+}
+
+function toggleSeedRaid() {
+  if (st.grade === 0) return;
+  st.isGutted = !st.isGutted;
+  renderStage();
+}
+
+renderStage();
+</script>
+</body>
+</html>
