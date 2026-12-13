@@ -63,7 +63,7 @@ contract DeployYuzu98V50 is Script {
     // 1h for wSPYx. The lens applies the window to both the Chainlink and the Pyth timestamp.
     uint32 public constant CRYPTO_MAX_AGE_SECONDS = 86_400;
     uint32 public constant XSTOCK_MAX_AGE_SECONDS = 3_600;
-    uint256 public constant UNIT_ZERO_PRICE = 0.2 ether; // CHANGED 2026-11-27 (Option B)
+    uint256 public constant UNIT_ZERO_PRICE = 0.15 ether; // CHANGED 2026-12-12 (live website pricing)
     // CHANGE (founder 2026-11-19 20:23Z): run() now registers the all-v4 routes. These are the key values shared
     // by the three Ink v4 pools the crypto legs use (kBTC/WETH, WETH/USDC, USDG/USDC), read from the Ink
     // PoolManager's Initialize logs on 2026-11-19; each key hashes to its pool id (checked in
@@ -118,7 +118,7 @@ contract DeployYuzu98V50 is Script {
         bytes[] pythUpdateData;
         // FIX (bankr 2026-11-18): added. The account that sends the transactions: the broadcasting key's address
         // on run(), or address(0) for this contract when a test calls deployAndWireAll17 directly. It receives
-        // the 1B $YUZU mint (it is the account that then transfers it) and pays the 0.2 ETH for #0000.
+        // the 1B $YUZU mint (it is the account that then transfers it) and pays the 0.15 ETH for #0000.
         address txSender;
         // CHANGE (founder 2026-11-18 20:18Z): swap router selection. swapRouter is an already deployed
         // YuzuSwapRouterAdapter to register on the routes. If it is address(0), deployAndWireAll17 first deploys
@@ -209,10 +209,10 @@ contract DeployYuzu98V50 is Script {
         address[] twapFeeds;
     }
 
-    /// @notice Computes the opening sqrtPriceX96 for 1 WETH = 5,000,000 $YUZU (0.03 WETH : 150,000 $YUZU, which is
-    ///         200 ETH for the 1,000,000,000 supply), based on whether $YUZU sorts below WETH (currency0) or above
-    ///         WETH (currency1). CHANGED 2026-11-27 (Option B); it was 6,666,666.67 (0.0225 WETH : 150,000).
-    ///         sqrt(150,000 / 0.03) = sqrt(5,000,000) = 2236.06797749979... = 2,236,067,977,500 / 1,000,000,000.
+    /// @notice Computes the opening sqrtPriceX96 for 1 WETH = 6,666,666.67 $YUZU (0.0225 WETH : 150,000 $YUZU, which is
+    ///         150 ETH for the 1,000,000,000 supply), based on whether $YUZU sorts below WETH (currency0) or above
+    ///         WETH (currency1). CHANGED 2026-12-12 (live website pricing): back to 6,666,666.67 (0.0225 WETH : 150,000); Option B had 5,000,000.
+    ///         sqrt(150,000 / 0.0225) = sqrt(6,666,666.67) = 2581.98889747161... = 2,581,988,897,472 / 1,000,000,000.
     /// @dev ADDED 2026-11-27: seconds between the first public commissioning and the Eco Farm opening.
     ///      Optional env ECO_FARM_COUNTDOWN_SECONDS, default 7 days; YuzuDistributor accepts 7 to 14 days.
     function _ecoFarmCountdown() internal view returns (uint256) {
@@ -221,11 +221,11 @@ contract DeployYuzu98V50 is Script {
 
     function computeOpeningSqrtPriceX96(address yuzuTokenAddr, address wethAddr) public pure returns (uint160) {
         if (yuzuTokenAddr < wethAddr) {
-            // currency0 = $YUZU, currency1 = WETH -> price = WETH / $YUZU = 0.03 / 150,000
-            return uint160((uint256(1_000_000_000) << 96) / 2_236_067_977_500);
+            // currency0 = $YUZU, currency1 = WETH -> price = WETH / $YUZU = 0.0225 / 150,000
+            return uint160((uint256(1_000_000_000) << 96) / 2_581_988_897_472);
         } else {
-            // currency0 = WETH, currency1 = $YUZU -> price = $YUZU / WETH = 150,000 / 0.03
-            return uint160((uint256(2_236_067_977_500) << 96) / 1_000_000_000);
+            // currency0 = WETH, currency1 = $YUZU -> price = $YUZU / WETH = 150,000 / 0.0225
+            return uint160((uint256(2_581_988_897_472) << 96) / 1_000_000_000);
         }
     }
 
@@ -946,14 +946,14 @@ contract DeployYuzu98V50 is Script {
         ) revert ZeroCriticalAddress();
 
         // FIX (bankr 2026-11-18): the paste minted the 1B $YUZU to address(this) and checked address(this).balance.
-        // On a broadcast the transfers in step 12 and the 0.2 ETH in step 15 are sent by the broadcasting key,
+        // On a broadcast the transfers in step 12 and the 0.15 ETH in step 15 are sent by the broadcasting key,
         // not by this script, so the mint goes to that account and its balance is the one checked.
         address txSender = p.txSender == address(0) ? address(this) : p.txSender;
 
         // 1. Deploy YuzuToken(txSender) -> mints 1B $YUZU to the sending account for immediate split
         d.yuzuToken = new YuzuToken(txSender);
 
-        // 2. Compute the opening sqrtPriceX96 for 1 WETH = 5,000,000 $YUZU
+        // 2. Compute the opening sqrtPriceX96 for 1 WETH = 6,666,666.67 $YUZU
         uint160 openingSqrtPriceX96 = computeOpeningSqrtPriceX96(address(d.yuzuToken), p.weth);
 
         // CHANGE (founder 2026-11-18 20:18Z): resolve the swap router before the registry is built. With no router
@@ -1154,8 +1154,8 @@ contract DeployYuzu98V50 is Script {
 
         // 15. Mandatory Unit #0000 commissioning in the same run (never silently skipped!)
         // FIX (bankr 2026-11-18): checks the sending account's balance, not address(this).balance.
-        // CHANGE (founder 2026-11-18): the Seeder charges 0.2 ETH plus the Pyth update fee, so the fee is added
-        // when update data is supplied (sending exactly 0.2 ETH would revert). The Seeder only accepts this
+        // CHANGE (founder 2026-11-18): the Seeder charges 0.15 ETH plus the Pyth update fee, so the fee is added
+        // when update data is supplied (sending exactly 0.15 ETH would revert). The Seeder only accepts this
         // call from the account that deployed it, which is the account sending these transactions.
         uint256 unitZeroValue = UNIT_ZERO_PRICE;
         if (p.pythUpdateData.length > 0) {
