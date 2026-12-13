@@ -100,7 +100,7 @@ contract YuzuDistributorInvariants is Test {
         yuzu.mint(address(seeder), 150_100_000e18);
 
         bytes[] memory emptyPyth;
-        seeder.commissionFounderUnitZero{value: 0.2 ether}(address(0xF00D), address(0x10), address(0x20), emptyPyth);
+        seeder.commissionFounderUnitZero{value: 0.15 ether}(address(0xF00D), address(0x10), address(0x20), emptyPyth);
 
         address user1 = address(0x1111);
         vm.deal(user1, 1 ether);

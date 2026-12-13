@@ -35,7 +35,7 @@ contract YuzuTreasury is IUnlockCallback, ReentrancyGuard {
     uint256 public constant TEAM_ALLOCATION = 200_000_000e18;              // 20.00%
 
     // Commissioning & LP constants
-    uint256 public constant OPENING_WETH_LP = 0.03 ether;                  // CHANGED 2026-11-27 (Option B): 15% of 0.200 ETH
+    uint256 public constant OPENING_WETH_LP = 0.0225 ether;                 // CHANGED 2026-12-12 (live website pricing): 15% of 0.150 ETH
     uint256 public constant OPENING_YUZU_LP = 150_000e18;
     uint256 public constant MAX_YUZU_LP_PER_UNIT = 250_000e18;
     uint256 public constant FLEET_SIZE = 1_000;
@@ -227,7 +227,7 @@ contract YuzuTreasury is IUnlockCallback, ReentrancyGuard {
         }
     }
 
-    /// @notice Opens the Uniswap v4 $YUZU / WETH pool during #0000's commissioning with 0.03 WETH + 150,000 $YUZU.
+    /// @notice Opens the Uniswap v4 $YUZU / WETH pool during #0000's commissioning with 0.0225 WETH + 150,000 $YUZU.
     function _openPoolWithUnitZero() internal {
         if (!coreConfigured) revert NotConfigured();
         if (poolOpened) revert PoolAlreadyOpened();

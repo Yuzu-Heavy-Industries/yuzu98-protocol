@@ -312,9 +312,9 @@ contract YuzuInkForkDeployTest is Test {
             adapter,
             "A. 0.018 WETH -> USDG, V3 1.00% pool (US_BASKET USDG leg)",
             usdg,
-            0.020 ether,
+            0.015 ether,
             abi.encode(V3_FEE_WETH_USDG),
-            (uint256(0.020 ether) * eth8) / 1e20
+            (uint256(0.015 ether) * eth8) / 1e20
         );
         assertTrue(okUsdg, "V3 leg through the Universal Router");
 
@@ -322,18 +322,18 @@ contract YuzuInkForkDeployTest is Test {
             adapter,
             "B. 0.036 WETH -> kBTC, V3 0.30% pool (US_BASKET kBTC leg)",
             kbtc,
-            0.040 ether,
+            0.030 ether,
             "",
-            (uint256(0.040 ether) * eth8) / btc8 / 1e10
+            (uint256(0.030 ether) * eth8) / btc8 / 1e10
         );
 
         _leg(
             adapter,
             "C. 0.09 WETH -> USDG (V3 1.00%) -> wSPYx (Quotrons v4) (NON_US_XSTOCK seed)",
             wspyx,
-            0.100 ether,
+            0.075 ether,
             _twoHop(true),
-            (uint256(0.100 ether) * eth8) / wspyx8
+            (uint256(0.075 ether) * eth8) / wspyx8
         );
     }
 
@@ -405,9 +405,9 @@ contract YuzuInkForkDeployTest is Test {
 
         // #0000's seed, bought through the adapter on the real V3 pools
         address v0 = d.deployedVaults[0];
-        assertEq(IERC20(weth).balanceOf(v0), 0.040 ether, "#0000 WETH seed");
-        uint256 fairKbtc = (uint256(0.040 ether) * eth8) / btc8 / 1e10;
-        uint256 fairUsdg = (uint256(0.020 ether) * eth8) / 1e20;
+        assertEq(IERC20(weth).balanceOf(v0), 0.030 ether, "#0000 WETH seed");
+        uint256 fairKbtc = (uint256(0.030 ether) * eth8) / btc8 / 1e10;
+        uint256 fairUsdg = (uint256(0.015 ether) * eth8) / 1e20;
         console.log("#0000 kBTC seed", IERC20(kbtc).balanceOf(v0));
         console.log("  at spot, no fee", fairKbtc);
         console.log("#0000 USDG seed", IERC20(usdg).balanceOf(v0));
@@ -418,17 +418,17 @@ contract YuzuInkForkDeployTest is Test {
         // #0001: a public US_BASKET mint
         vm.deal(alice, 1 ether);
         vm.prank(alice);
-        d.seeder.commissionMainframe{value: 0.2 ether}(1, SeedMode.US_BASKET, guardian, recovery, new bytes[](0));
+        d.seeder.commissionMainframe{value: 0.15 ether}(1, SeedMode.US_BASKET, guardian, recovery, new bytes[](0));
         assertEq(d.mainframe.ownerOf(1), alice, "#0001 owner");
         assertEq(d.socketBay.ramTier(1), 1, "#0001 RAM tier");
         assertGt(IERC20(kbtc).balanceOf(d.deployedVaults[1]), 0, "#0001 kBTC seed");
         assertGt(IERC20(usdg).balanceOf(d.deployedVaults[1]), 0, "#0001 USDG seed");
 
         // #0002: a public NON_US_XSTOCK mint, WETH -> USDG on V3 then USDG -> wSPYx on the real Quotrons pool
-        uint256 fairWspyx = (uint256(0.100 ether) * eth8) / wspyx8;
+        uint256 fairWspyx = (uint256(0.075 ether) * eth8) / wspyx8;
         console.log("#0002 wSPYx at spot, no fee", fairWspyx);
         vm.prank(alice);
-        try d.seeder.commissionMainframe{value: 0.2 ether}(
+        try d.seeder.commissionMainframe{value: 0.15 ether}(
             1, SeedMode.NON_US_XSTOCK, guardian, recovery, new bytes[](0)
         ) {
             uint256 got = IERC20(wspyx).balanceOf(d.deployedVaults[2]);

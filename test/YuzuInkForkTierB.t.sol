@@ -128,7 +128,7 @@ contract YuzuInkForkTierBTest is Test {
         // #0001, US_BASKET, 0.2 ETH (patched 50/30/15/5 Seeder)
         vm.deal(alice, 10 ether);
         vm.prank(alice);
-        d.seeder.commissionMainframe{value: 0.2 ether}(1, SeedMode.US_BASKET, guardian, recovery, new bytes[](0));
+        d.seeder.commissionMainframe{value: 0.15 ether}(1, SeedMode.US_BASKET, guardian, recovery, new bytes[](0));
         assertEq(d.mainframe.ownerOf(1), alice, "#0001 owner");
         vault = d.deployedVaults[1];
 

@@ -98,8 +98,8 @@ contract YuzuPhase1Test is Test {
         yuzu = new YuzuToken(address(this));
         units = new MockYuzuUnits();
         OPENING_SQRT_PRICE_X96 = address(yuzu) < address(weth)
-            ? uint160((uint256(1_000_000_000) << 96) / 2_236_067_977_500)
-            : uint160((uint256(2_236_067_977_500) << 96) / 1_000_000_000);
+            ? uint160((uint256(1_000_000_000) << 96) / 2_581_988_897_472)
+            : uint160((uint256(2_581_988_897_472) << 96) / 1_000_000_000);
 
         socketBay = new YuzuSocketBay(address(pm), address(yuzu), address(weth));
         treasury = new YuzuTreasury(
@@ -130,14 +130,14 @@ contract YuzuPhase1Test is Test {
 
         externalSwapper = new ExternalSwapper(pm, yuzu, weth, poolKey);
 
-        // Commission #0000 at deployment: opens pool with 0.03 WETH + 150,000 $YUZU
+        // Commission #0000 at deployment: opens pool with 0.0225 WETH + 150,000 $YUZU
         units.setUnit(0, multisig, address(0x7000), false);
         units.setCommissioned(1, 0);
         vm.deal(seeder, 100 ether);
         vm.startPrank(seeder);
-        weth.deposit{value: 0.1000 ether}();
-        weth.transfer(address(treasury), 0.1000 ether);
-        treasury.receiveCommissioningWeth(0.03 ether, 0.07 ether);
+        weth.deposit{value: 0.0675 ether}();
+        weth.transfer(address(treasury), 0.0675 ether);
+        treasury.receiveCommissioningWeth(0.0225 ether, 0.045 ether);
         yuzu.transfer(address(socketBay), 250_000e18);
         socketBay.seedInitialRam(0, 5);
         vm.stopPrank();
@@ -146,9 +146,9 @@ contract YuzuPhase1Test is Test {
         units.setUnit(1, user1, vault1, false);
         units.setCommissioned(2, block.timestamp);
         vm.startPrank(seeder);
-        weth.deposit{value: 0.1000 ether}();
-        weth.transfer(address(treasury), 0.1000 ether);
-        treasury.receiveCommissioningWeth(0.03 ether, 0.07 ether);
+        weth.deposit{value: 0.0675 ether}();
+        weth.transfer(address(treasury), 0.0675 ether);
+        treasury.receiveCommissioningWeth(0.0225 ether, 0.045 ether);
         yuzu.transfer(address(socketBay), 150_000e18);
         socketBay.seedInitialRam(1, 1);
         vm.stopPrank();
@@ -232,11 +232,11 @@ contract YuzuPhase1Test is Test {
 
         for (uint256 i = 0; i < 3; i++) {
 
-            weth.deposit{value: 0.1000 ether}();
+            weth.deposit{value: 0.0675 ether}();
 
-            weth.transfer(address(treasury), 0.1000 ether);
+            weth.transfer(address(treasury), 0.0675 ether);
 
-            treasury.receiveCommissioningWeth(0.03 ether, 0.07 ether);
+            treasury.receiveCommissioningWeth(0.0225 ether, 0.045 ether);
 
         }
 
@@ -316,12 +316,12 @@ contract YuzuPhase1Test is Test {
     ///      0.08 WETH (was 0.06 at the old 0.0225 ratio) to keep the same 200,000 $YUZU of unpaired room.
     function _leaveUnpairedLpWeth() internal returns (uint256 pendingWeth) {
         vm.startPrank(seeder);
-        weth.deposit{value: 0.08 ether}();
-        weth.transfer(address(treasury), 0.08 ether);
-        treasury.receiveCommissioningWeth(0.08 ether, 0);
+        weth.deposit{value: 0.06 ether}();
+        weth.transfer(address(treasury), 0.06 ether);
+        treasury.receiveCommissioningWeth(0.06 ether, 0);
         vm.stopPrank();
         pendingWeth = treasury.lpReserveWethPending();
-        assertGt(pendingWeth, 0.039 ether);
+        assertGt(pendingWeth, 0.029 ether);
         assertGt(treasury.lpReserveYuzuRemaining(), 0);
     }
 
@@ -356,7 +356,7 @@ contract YuzuPhase1Test is Test {
         emit log_named_uint("YUZU swept to ecosystem vault (wei)", yuzuReserveBefore - yuzuPaired);
 
         // The pending WETH was paired at the pool ratio (about 0.04 WETH with about 200,000 $YUZU), not given away
-        assertGt(wethPaired, 0.039 ether);
+        assertGt(wethPaired, 0.029 ether);
         assertApproxEqRel(yuzuPaired, 200_000e18, 1e16);
 
         // Both buckets end at zero and every wei is accounted for

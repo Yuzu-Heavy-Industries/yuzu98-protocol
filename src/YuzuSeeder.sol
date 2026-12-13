@@ -18,30 +18,30 @@ import {
 import {Yuzu98v2} from "./Yuzu98v2.sol";
 
 /// @title YuzuSeeder — Contract 03 of 16 (YUZU-98 Master Specification v4.9, Sections 2, 2.3, 9.1.1)
-/// @notice Non-upgradeable 0.200 ETH Commissioning Router and 0.120 ETH + 150,000 $YUZU Refurbishment Router.
+/// @notice Non-upgradeable 0.150 ETH Commissioning Router and 0.090 ETH + 150,000 $YUZU Refurbishment Router.
 ///         - Holds the diminishing 150,100,000 $YUZU starter-blade & #0000 reserve (no admin withdrawal function).
-///         - Splits every 0.200 ETH commissioning 4 ways ("half the mint into the machine", 2026-11-28):
-///           1. 50.0% (0.1000 ETH) Factory Vault Seed (40% WETH / 40% kBTC / 20% USDG at <= 1.50% slippage, or 100% wSPYx at <= 2.50%).
-///           2. 15.0% (0.0300 ETH) Starter $YUZU RAM Blade (150k $YUZU to SocketBay) + WETH to Treasury LP Reserve.
-///           3.  5.0% (0.0100 ETH) Weekly Epoch Reward Pool (`YuzuDistributor.sol`).
-///           4. 30.0% (0.0600 ETH) Yuzu Heavy Industries Treasury (`YuzuTreasury.sol`).
+///         - Splits every 0.150 ETH commissioning 4 ways (live website pricing, 2026-12-12):
+///           1. 50.0% (0.0750 ETH) Factory Vault Seed (40% WETH / 40% kBTC / 20% USDG at <= 1.50% slippage, or 100% wSPYx at <= 2.50%).
+///           2. 15.0% (0.0225 ETH) Starter $YUZU RAM Blade (150k $YUZU to SocketBay) + WETH to Treasury LP Reserve.
+///           3.  5.0% (0.0075 ETH) Weekly Epoch Reward Pool (`YuzuDistributor.sol`).
+///           4. 30.0% (0.0450 ETH) Yuzu Heavy Industries Treasury (`YuzuTreasury.sol`).
 ///         - Supports `recommissionMainframe` (wallet $YUZU starter blade) and `recommissionWithPoolBlade` (pool buy during gate).
 contract YuzuSeeder is ReentrancyGuard {
-    // CHANGED (founder 2026-11-28, "half the mint into the machine"): 0.200 ETH commissioning split 50 / 30 / 15 / 5,
-    // 0.120 ETH refurbishment split 0.100 seed / 0.010 reward pool / 0.010 Treasury. (Was 45/35/15/5 and 0.108.)
-    uint256 public constant COMMISSION_PRICE = 0.2000 ether;
-    uint256 public constant SEED_SHARE = 0.1000 ether;        // 50%
-    uint256 public constant LP_SHARE = 0.0300 ether;          // 15%
-    uint256 public constant DISTRIBUTOR_SHARE = 0.0100 ether; // 5%
-    uint256 public constant TREASURY_SHARE = 0.0600 ether;    // 30%
+    // CHANGED (2026-12-12, match live website): 0.150 ETH commissioning split 50 / 30 / 15 / 5,
+    // 0.090 ETH refurbishment split 0.075 seed / 0.0075 reward pool / 0.0075 Treasury. (Was 0.200 / 0.120 on 2026-11-28.)
+    uint256 public constant COMMISSION_PRICE = 0.1500 ether;
+    uint256 public constant SEED_SHARE = 0.0750 ether;        // 50%
+    uint256 public constant LP_SHARE = 0.0225 ether;          // 15%
+    uint256 public constant DISTRIBUTOR_SHARE = 0.0075 ether; // 5%
+    uint256 public constant TREASURY_SHARE = 0.0450 ether;    // 30%
 
-    uint256 public constant US_BASKET_WETH_LEG = 0.0400 ether; // 40% of 0.1000 ETH
-    uint256 public constant US_BASKET_KBTC_LEG = 0.0400 ether; // 40% of 0.1000 ETH
-    uint256 public constant US_BASKET_USDG_LEG = 0.0200 ether; // 20% of 0.1000 ETH
+    uint256 public constant US_BASKET_WETH_LEG = 0.0300 ether; // 40% of 0.0750 ETH
+    uint256 public constant US_BASKET_KBTC_LEG = 0.0300 ether; // 40% of 0.0750 ETH
+    uint256 public constant US_BASKET_USDG_LEG = 0.0150 ether; // 20% of 0.0750 ETH
 
-    // The 0.100 ETH seed of a refurbishment is SEED_SHARE; these two fee legs are charged on top of it.
-    uint256 public constant RECOMMISSION_PRICE = 0.1200 ether;    // 0.100 seed + 0.010 + 0.010
-    uint256 public constant RECOMMISSION_FEE_HALF = 0.0100 ether; // one to the reward pool, one to Treasury funds
+    // The 0.075 ETH seed of a refurbishment is SEED_SHARE; these two fee legs are charged on top of it.
+    uint256 public constant RECOMMISSION_PRICE = 0.0900 ether;    // 0.075 seed + 0.0075 + 0.0075
+    uint256 public constant RECOMMISSION_FEE_HALF = 0.0075 ether; // one to the reward pool, one to Treasury funds
 
     uint256 public constant STARTER_BLADE_YUZU = 150_000e18;
     uint256 public constant FOUNDER_UNIT_ZERO_YUZU = 250_000e18;
@@ -174,7 +174,7 @@ contract YuzuSeeder is ReentrancyGuard {
         }
     }
 
-    /// @notice Factory Refurbishment (0.120 ETH + 150,000 $YUZU supplied from caller's wallet).
+    /// @notice Factory Refurbishment (0.090 ETH + 150,000 $YUZU supplied from caller's wallet).
     function recommissionMainframe(
         uint256 tokenId,
         SeedMode newMode,
@@ -247,7 +247,7 @@ contract YuzuSeeder is ReentrancyGuard {
             IYuzuAccountMinimal(vault).initializeFromSeeder(tokenId, initialGuardian, recoveryAddress);
         }
 
-        // Wrap the full 0.200 ETH to WETH
+        // Wrap the full 0.150 ETH to WETH
         weth.deposit{value: COMMISSION_PRICE}();
 
         // 1. Starter RAM blade (#0000 gets 250k Tier 5; #0001-#0999 get 150k Tier 1)
@@ -256,14 +256,14 @@ contract YuzuSeeder is ReentrancyGuard {
         yuzuToken.transfer(address(socketBay), ramAmount);
         socketBay.seedInitialRam(tokenId, initialTier);
 
-        // 2. 5% (0.0100 WETH) to Weekly Epoch Reward Pool
+        // 2. 5% (0.0075 WETH) to Weekly Epoch Reward Pool
         weth.transfer(distributor, DISTRIBUTOR_SHARE);
 
-        // 3. 15% LP Share (0.0300 WETH) + 30% Treasury Share (0.0600 WETH) = 0.0900 WETH to YuzuTreasury
+        // 3. 15% LP Share (0.0225 WETH) + 30% Treasury Share (0.0450 WETH) = 0.0675 WETH to YuzuTreasury
         weth.transfer(address(treasury), LP_SHARE + TREASURY_SHARE);
         treasury.receiveCommissioningWeth(LP_SHARE, TREASURY_SHARE);
 
-        // 4. 50% (0.1000 WETH) Factory Vault Seed
+        // 4. 50% (0.0750 WETH) Factory Vault Seed
         _deliverSeed(vault, mode);
 
         emit UnitCommissioned(tokenId, recipient, mode, initialGuardian, recoveryAddress);

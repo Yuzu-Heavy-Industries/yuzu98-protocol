@@ -1,0 +1,66 @@
+{
+  "chainId": 763373,
+  "deployer": "0x1e3A4806c06d09eaDC3D8a708F28F5aBAc85EF50",
+  "claimRelayReadyAtUnix": 1797305126,
+  "core": {
+    "YuzuSvgChassisLib": "0x1edfcc888f7309acb1c6208a00fe15bea711fb0e",
+    "YuzuSvgCrateLib": "0x6c1d712716802d1633a52028cb3b267d4329ed83",
+    "YuzuToken": "0x78b18bfb6eb623cdff2932961e114aa8bee49af5",
+    "YuzuRegistry": "0x9a249c3210d269de3f8494ad0b0c0a38af3ad6a2",
+    "YuzuNavLens": "0x6c22919133d38f4f49c749cb15ee4e2bdaedea3d",
+    "YuzuPriceArchive": "0x0d849766d087bd3e5d724b9ec9dfdcafa804a068",
+    "YuzuRelativeStrengthAdapter": "0x1d9b5d3431266cbe94c8e4663931c8ad56734b8c",
+    "Yuzu98v2": "0x54c972a47bc519ef7f48629ce7f60cb2ddb2a557",
+    "YuzuSocketBay": "0x40424c15d7ff835dc3ab302f25444a25720c8506",
+    "YuzuRenderer": "0x688900ecc40190260bd3fb645dfc12fe917bc3c5",
+    "YuzuTreasury": "0x791db554c06452ddb813d6596bde0ec4004853f0",
+    "YuzuPoolHook": "0x06ef983a64091cb314864c32520933678e792880",
+    "YuzuDistributor": "0x5bec557f714bd03dd13d9da1eda6e556e12ee833",
+    "YuzuCartridge": "0x237692ab8b930cdc371c29f771a395637cdafd92",
+    "YuzuAccountCompanion": "0xbe6878206952c0b2a876770842af78d2658d00e0",
+    "YuzuSeeder": "0xdbf8f0496c1234352a12871b82f7abbc0bce2dde"
+  },
+  "vaults": [
+    "0x1b7c5f4298f06177657eb3497941b5c711783c0e",
+    "0x5ae0eb0d60ff24448af3ae155223c21972d67b6b",
+    "0xfb0971bbfa15b526a79b6c7a7153f0c6266201a0",
+    "0x02a9a282b6e151de88ace87c099c1131477c2788",
+    "0x295d606f6152c178198a381cecbf3b5f51165cdc",
+    "0x5ad7690034b8dd07e44e06a94b4018f95a3fe176",
+    "0x407272d3707ca9192708bf385be42cce1516b5c7",
+    "0x18154aabf9e212d9b8a2be6afa5b1f0ec66e5362",
+    "0x575b76a095857e14d22cc6df3b3c305c5a85a8b4",
+    "0xcb3f22fae4a6bb488d978a7a6dc0d6c30743efe6"
+  ],
+  "mocks": {
+    "weth": "0x4200000000000000000000000000000000000006",
+    "poolManager": "0x6a037053afcad5fa5aed2b478fa04c1124372734",
+    "pyth": "0x56dc1c521ccc0991652e4abcc248f8a5075ea5fd",
+    "router": "0x30edae3438ffd1d38dfaaf895c2bbf9a03b29c1a",
+    "rewardNft": "0x4e010aadb8ec808790fd90aff501322ef466c2c9",
+    "dripper": "0xe6742f5dbcc403c0d8a7e409ff49a865794dc380",
+    "faucetHelper": "0xea7e8c42796349d92f03cde4dc7e583c6198332f",
+    "tokens": [
+      "0x34a63b9a32be3b774e63334556dc8df832745ce6",
+      "0x729121062e7d7b377585099d5851f48046c501a2",
+      "0x5fcbe324bb57d5aa9be85ed2ccc0952b88c707db",
+      "0x6f9d6747db6e0fd4d81f3b96a2515ab7bcc93f63",
+      "0x558e11c757cce1b4e8ed1b409120ac7314efe7f1",
+      "0xaec31e3e73fb01ffddf9ed463db110f383b5fdc7",
+      "0x28d3622bae676f5ca49a3df61bd7ba6b50819609",
+      "0x8d553fe13c54c97f964e9b00760f30d74a010844",
+      "0x723456e8d912514cc01d772570aab1fd8b95cb58"
+    ],
+    "feeds": [
+      "0x680e19c8002fdc5598a8cbae2979d4bd9f7374b7",
+      "0x56866fbcb86d3ae497467ab921c217ab5988cf6f",
+      "0x29229ecf6a243cad24fa4ffab94dcfb2bb42714f",
+      "0x6b7e543bcab41099b4a7f89b22cf0456f4055580",
+      "0x36c87eba0457d4bcf6b69979fc1c26974f5534fe",
+      "0x4b52a8f19a1c9ed82c2e5315022dcfeb37036c0e",
+      "0xcc49f92c638ae0834fd546047d6115164703814e",
+      "0x8b9331660fb47e65e39c33f95ab7a5c1b0661c3d",
+      "0x7069e6922f9760b28855df052e351abcf09c83f4"
+    ]
+  }
+}
