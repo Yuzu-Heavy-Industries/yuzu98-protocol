@@ -283,13 +283,13 @@ contract YuzuInkForkDeployV4Test is Test {
         vm.deal(address(this), 10 ether);
         IWETH(weth).deposit{value: 1 ether}();
 
-        (, uint256 kb) = _leg(adapter, "A. 0.040 WETH -> kBTC (1 hop, US_BASKET kBTC leg)", weth, kbtc, 0.040 ether, r[0].route.path);
+        (, uint256 kb) = _leg(adapter, "A. 0.040 WETH -> kBTC (1 hop, US_BASKET kBTC leg)", weth, kbtc, 0.030 ether, r[0].route.path);
         _leg(adapter, "B. kBTC -> WETH (sell side, 1 hop)", kbtc, weth, kb, r[7].route.path);
-        (, uint256 ug) = _leg(adapter, "C. 0.020 WETH -> USDC -> USDG (2 hops, US_BASKET USDG leg)", weth, usdg, 0.020 ether, r[1].route.path);
+        (, uint256 ug) = _leg(adapter, "C. 0.020 WETH -> USDC -> USDG (2 hops, US_BASKET USDG leg)", weth, usdg, 0.015 ether, r[1].route.path);
         _leg(adapter, "D. USDG -> USDC -> WETH (sell side, 2 hops), half of C", usdg, weth, ug / 2, r[6].route.path);
         (, uint256 sx) = _leg(adapter, "E. USDG -> wSPYx (Quotrons, 1 hop), other half of C", usdg, wspyx, ug - ug / 2, r[3].route.path);
         _leg(adapter, "F. wSPYx -> USDG (sell side, Quotrons, 1 hop)", wspyx, usdg, sx, r[4].route.path);
-        (, uint256 sx2) = _leg(adapter, "G. 0.100 WETH -> USDC -> USDG -> wSPYx (3 hops, NON_US_XSTOCK seed)", weth, wspyx, 0.100 ether, r[2].route.path);
+        (, uint256 sx2) = _leg(adapter, "G. 0.100 WETH -> USDC -> USDG -> wSPYx (3 hops, NON_US_XSTOCK seed)", weth, wspyx, 0.075 ether, r[2].route.path);
         _leg(adapter, "H. wSPYx -> USDG -> USDC -> WETH (sell side, 3 hops)", wspyx, weth, sx2, r[5].route.path);
     }
 
@@ -310,17 +310,17 @@ contract YuzuInkForkDeployV4Test is Test {
         assertEq(d.mainframe.ownerOf(0), founder, "#0000 owner");
         assertTrue(d.treasury.poolOpened(), "pool opened");
         console.log("#0000: commissioned, YUZU/WETH pool opened");
-        _logSeed("#0000 kBTC seed", kbtc, d.deployedVaults[0], 0.040 ether);
-        _logSeed("#0000 USDG seed", usdg, d.deployedVaults[0], 0.020 ether);
+        _logSeed("#0000 kBTC seed", kbtc, d.deployedVaults[0], 0.030 ether);
+        _logSeed("#0000 USDG seed", usdg, d.deployedVaults[0], 0.015 ether);
 
         uint256 nextId = 1;
         vm.deal(alice, 1 ether);
         vm.prank(alice);
-        try d.seeder.commissionMainframe{value: 0.2 ether}(1, SeedMode.US_BASKET, guardian, recovery, new bytes[](0)) {
+        try d.seeder.commissionMainframe{value: 0.15 ether}(1, SeedMode.US_BASKET, guardian, recovery, new bytes[](0)) {
             console.log("#0001 US_BASKET mint: completed");
             assertEq(d.mainframe.ownerOf(1), alice, "#0001 owner");
-            _logSeed("#0001 kBTC seed", kbtc, d.deployedVaults[1], 0.040 ether);
-            _logSeed("#0001 USDG seed", usdg, d.deployedVaults[1], 0.020 ether);
+            _logSeed("#0001 kBTC seed", kbtc, d.deployedVaults[1], 0.030 ether);
+            _logSeed("#0001 USDG seed", usdg, d.deployedVaults[1], 0.015 ether);
             nextId = 2;
         } catch (bytes memory err) {
             console.log("#0001 US_BASKET mint REVERTED, error data:");
@@ -328,12 +328,12 @@ contract YuzuInkForkDeployV4Test is Test {
         }
 
         vm.prank(alice);
-        try d.seeder.commissionMainframe{value: 0.2 ether}(
+        try d.seeder.commissionMainframe{value: 0.15 ether}(
             1, SeedMode.NON_US_XSTOCK, guardian, recovery, new bytes[](0)
         ) {
             console.log("NON_US_XSTOCK mint: completed, unit id", nextId);
             assertEq(d.mainframe.ownerOf(nextId), alice, "xStock unit owner");
-            _logSeed("  wSPYx seed", wspyx, d.deployedVaults[nextId], 0.100 ether);
+            _logSeed("  wSPYx seed", wspyx, d.deployedVaults[nextId], 0.075 ether);
         } catch (bytes memory err) {
             console.log("NON_US_XSTOCK mint REVERTED, error data:");
             console.logBytes(err);
@@ -811,27 +811,27 @@ contract YuzuInkForkDeployV4Test is Test {
     function _day1Mints(DeployYuzu98V50.DeployedContracts memory d) internal returns (bool usOk, bool xOk) {
         console.log("MINTS on real oracles:");
         console.log("  #0000: commissioned inside run(), YUZU/WETH pool opened");
-        _seedVsOracleD1(d, "    #0000 kBTC seed", kbtc, d.deployedVaults[0], 0.040 ether);
-        _seedVsOracleD1(d, "    #0000 USDG seed", usdg, d.deployedVaults[0], 0.020 ether);
+        _seedVsOracleD1(d, "    #0000 kBTC seed", kbtc, d.deployedVaults[0], 0.030 ether);
+        _seedVsOracleD1(d, "    #0000 USDG seed", usdg, d.deployedVaults[0], 0.015 ether);
         vm.deal(alice, 10 ether);
         vm.prank(alice);
-        try d.seeder.commissionMainframe{value: 0.2 ether}(1, SeedMode.US_BASKET, guardian, recovery, new bytes[](0)) {
+        try d.seeder.commissionMainframe{value: 0.15 ether}(1, SeedMode.US_BASKET, guardian, recovery, new bytes[](0)) {
             usOk = d.mainframe.ownerOf(1) == alice;
             console.log("  #0001 US_BASKET mint: completed");
-            _seedVsOracleD1(d, "    #0001 kBTC seed", kbtc, d.deployedVaults[1], 0.040 ether);
-            _seedVsOracleD1(d, "    #0001 USDG seed", usdg, d.deployedVaults[1], 0.020 ether);
+            _seedVsOracleD1(d, "    #0001 kBTC seed", kbtc, d.deployedVaults[1], 0.030 ether);
+            _seedVsOracleD1(d, "    #0001 USDG seed", usdg, d.deployedVaults[1], 0.015 ether);
         } catch (bytes memory err) {
             console.log("  #0001 US_BASKET mint REVERTED, error data:");
             console.logBytes(err);
         }
         uint256 nextId = usOk ? 2 : 1;
         vm.prank(alice);
-        try d.seeder.commissionMainframe{value: 0.2 ether}(
+        try d.seeder.commissionMainframe{value: 0.15 ether}(
             1, SeedMode.NON_US_XSTOCK, guardian, recovery, new bytes[](0)
         ) {
             xOk = true;
             console.log("  NON_US_XSTOCK mint (wSPYx through the V3 0.05% pool, Chainlink price): completed, unit", nextId);
-            _seedVsOracleD1(d, "    wSPYx seed", wspyx, d.deployedVaults[nextId], 0.100 ether);
+            _seedVsOracleD1(d, "    wSPYx seed", wspyx, d.deployedVaults[nextId], 0.075 ether);
         } catch (bytes memory err) {
             console.log("  NON_US_XSTOCK mint (wSPYx) REVERTED, error data:");
             console.logBytes(err);

@@ -119,30 +119,30 @@ contract YuzuPhase3Test is Test {
         vm.deal(address(0xBAD), 1 ether);
         vm.prank(address(0xBAD));
         vm.expectRevert(YuzuSeeder.OnlyDeployer.selector);
-        seeder.commissionFounderUnitZero{value: 0.2 ether}(address(0xBAD), address(0x10), address(0x20), emptyPyth);
-        seeder.commissionFounderUnitZero{value: 0.2 ether}(founder, address(0x10), address(0x20), emptyPyth);
+        seeder.commissionFounderUnitZero{value: 0.15 ether}(address(0xBAD), address(0x10), address(0x20), emptyPyth);
+        seeder.commissionFounderUnitZero{value: 0.15 ether}(founder, address(0x10), address(0x20), emptyPyth);
     }
 
     function test_Commissioning_4WaySplit_AndOracleCheckedSeed() public {
         bytes[] memory emptyPyth;
         vm.deal(user1, 1 ether);
         vm.prank(user1);
-        seeder.commissionMainframe{value: 0.2 ether}(1, SeedMode.US_BASKET, guardian1, recovery1, emptyPyth);
+        seeder.commissionMainframe{value: 0.15 ether}(1, SeedMode.US_BASKET, guardian1, recovery1, emptyPyth);
 
         assertEq(mainframe.ownerOf(1), user1);
         assertEq(mainframe.commissionedCount(), 2);
         assertEq(socketBay.ramTier(1), 1);
 
         // Check 4-way ETH split across #0000 and #0001 (2 units):
-        // - Distributor: 2 * 0.0100 = 0.0200 WETH (Option B, 2026-11-27)
-        // - Treasury LP: 2 * 0.0300 = 0.0600 WETH
-        // - Treasury Funds: 2 * 0.0600 = 0.1200 WETH (50/30/15/5, 2026-11-28)
-        assertEq(weth.balanceOf(address(distributor)), 0.0200 ether);
-        assertEq(treasury.lpWethReceived(), 0.0600 ether);
-        assertEq(treasury.treasuryWethReceived(), 0.1200 ether);
+        // - Distributor: 2 * 0.0075 = 0.0150 WETH (2026-12-12)
+        // - Treasury LP: 2 * 0.0225 = 0.0450 WETH
+        // - Treasury Funds: 2 * 0.0450 = 0.0900 WETH (50/30/15/5, 2026-12-12)
+        assertEq(weth.balanceOf(address(distributor)), 0.0150 ether);
+        assertEq(treasury.lpWethReceived(), 0.0450 ether);
+        assertEq(treasury.treasuryWethReceived(), 0.0900 ether);
 
-        // Check Unit #1 US_BASKET seed: 0.0360 WETH + kBTC + USDG
-        assertEq(vault1.seedUnits(address(weth)), 0.0400 ether);
+        // Check Unit #1 US_BASKET seed: 0.0300 WETH + kBTC + USDG
+        assertEq(vault1.seedUnits(address(weth)), 0.0300 ether);
         assertGt(vault1.seedUnits(address(kbtc)), 0);
         assertGt(vault1.seedUnits(address(usdg)), 0);
     }
@@ -180,7 +180,7 @@ contract YuzuPhase3Test is Test {
         bytes[] memory emptyPyth;
         vm.deal(user1, 1 ether);
         vm.prank(user1);
-        seeder.commissionMainframe{value: 0.2 ether}(1, SeedMode.US_BASKET, guardian1, recovery1, emptyPyth);
+        seeder.commissionMainframe{value: 0.15 ether}(1, SeedMode.US_BASKET, guardian1, recovery1, emptyPyth);
 
         // Unbolted transfer reverts
         vm.prank(user1);
@@ -228,7 +228,7 @@ contract YuzuPhase3Test is Test {
         vm.warp(1_760_572_800); // 2026-11-27: the first public mint lands on a 7-day boundary, so Epoch 1 opens exactly 7 days later and is a farm epoch
         vm.deal(user1, 1 ether);
         vm.prank(user1);
-        seeder.commissionMainframe{value: 0.2 ether}(1, SeedMode.US_BASKET, guardian1, recovery1, emptyPyth);
+        seeder.commissionMainframe{value: 0.15 ether}(1, SeedMode.US_BASKET, guardian1, recovery1, emptyPyth);
 
         // Unseal Unit #1
         vm.prank(user1);
@@ -302,7 +302,7 @@ contract YuzuPhase3Test is Test {
         vm.warp(boundary + 3 days);
         vm.deal(user1, 1 ether);
         vm.prank(user1);
-        seeder.commissionMainframe{value: 0.2 ether}(1, SeedMode.US_BASKET, guardian1, recovery1, emptyPyth);
+        seeder.commissionMainframe{value: 0.15 ether}(1, SeedMode.US_BASKET, guardian1, recovery1, emptyPyth);
         vm.prank(user1);
         mainframe.commitUnseal(1);
         vm.roll(105);
@@ -354,13 +354,13 @@ contract YuzuPhase3Test is Test {
         assertEq(ok.ecoFarmCountdown(), 14 days);
     }
 
-    // ADDED 2026-11-27 (handoff section 1.2): refurbishment costs 0.108 ETH = 0.090 seed + 0.009 reward pool
-    // + 0.009 Treasury funds, plus 150,000 $YUZU from the caller's wallet. Nothing goes to the LP reserve.
-    function test_Refurbishment_OptionB_0108Eth_SeedPoolTreasury() public {
+    // ADDED 2026-11-27 (handoff section 1.2): refurbishment costs 0.090 ETH = 0.075 seed + 0.0075 reward pool
+    // + 0.0075 Treasury funds, plus 150,000 $YUZU from the caller's wallet. Nothing goes to the LP reserve.
+    function test_Refurbishment_0090Eth_SeedPoolTreasury() public {
         bytes[] memory emptyPyth;
         vm.deal(user1, 1 ether);
         vm.prank(user1);
-        seeder.commissionMainframe{value: 0.2 ether}(1, SeedMode.US_BASKET, guardian1, recovery1, emptyPyth);
+        seeder.commissionMainframe{value: 0.15 ether}(1, SeedMode.US_BASKET, guardian1, recovery1, emptyPyth);
 
         vm.prank(address(vault1));
         mainframe.setGuttedFromVault(1);
@@ -376,20 +376,20 @@ contract YuzuPhase3Test is Test {
         uint256 vaultWethBefore = weth.balanceOf(address(vault1));
         uint256 bayYuzuBefore = yuzu.balanceOf(address(socketBay));
 
-        // The old price no longer covers it
+        // Anything under the 0.090 ETH price is refused
         vm.prank(user1);
         vm.expectRevert(YuzuSeeder.InsufficientEthSent.selector);
-        seeder.recommissionMainframe{value: 0.108 ether}(1, SeedMode.US_BASKET, emptyPyth);
+        seeder.recommissionMainframe{value: 0.089 ether}(1, SeedMode.US_BASKET, emptyPyth);
 
         uint256 userEthBefore = user1.balance;
         vm.prank(user1);
         seeder.recommissionMainframe{value: 0.2 ether}(1, SeedMode.US_BASKET, emptyPyth);
 
-        assertEq(userEthBefore - user1.balance, 0.120 ether, "charged exactly 0.120 ETH, excess refunded");
-        assertEq(weth.balanceOf(address(distributor)) - distBefore, 0.010 ether, "0.010 to the reward pool");
-        assertEq(treasury.treasuryWethReceived() - treasBefore, 0.010 ether, "0.010 to Treasury funds");
+        assertEq(userEthBefore - user1.balance, 0.090 ether, "charged exactly 0.090 ETH, excess refunded");
+        assertEq(weth.balanceOf(address(distributor)) - distBefore, 0.0075 ether, "0.0075 to the reward pool");
+        assertEq(treasury.treasuryWethReceived() - treasBefore, 0.0075 ether, "0.0075 to Treasury funds");
         assertEq(treasury.lpWethReceived(), lpBefore, "nothing to the LP reserve");
-        assertEq(weth.balanceOf(address(vault1)) - vaultWethBefore, 0.040 ether, "WETH leg of the 0.100 seed");
+        assertEq(weth.balanceOf(address(vault1)) - vaultWethBefore, 0.030 ether, "WETH leg of the 0.075 seed");
         assertEq(yuzu.balanceOf(address(socketBay)) - bayYuzuBefore, 150_000e18, "replacement blade from the wallet");
         assertFalse(mainframe.isGutted(1), "unit restored");
         assertEq(address(seeder).balance, 0, "seeder keeps no ETH");
@@ -416,9 +416,9 @@ contract YuzuPhase3Test is Test {
         vm.deal(user1, 1 ether);
         vm.deal(user2, 1 ether);
         vm.prank(user1);
-        seeder.commissionMainframe{value: 0.2 ether}(1, SeedMode.US_BASKET, guardian1, recovery1, emptyPyth);
+        seeder.commissionMainframe{value: 0.15 ether}(1, SeedMode.US_BASKET, guardian1, recovery1, emptyPyth);
         vm.prank(user2);
-        seeder.commissionMainframe{value: 0.2 ether}(1, SeedMode.US_BASKET, guardian1, recovery1, emptyPyth); // quantity 1, becomes unit #2
+        seeder.commissionMainframe{value: 0.15 ether}(1, SeedMode.US_BASKET, guardian1, recovery1, emptyPyth); // quantity 1, becomes unit #2
 
         vm.prank(user1);
         mainframe.commitUnseal(1);

@@ -158,13 +158,13 @@ contract YuzuInkForkTest is Test {
         revert("HOOK_SALT_NOT_FOUND");
     }
 
-    /// @dev What the Seeder does on every commissioning: 0.03 WETH for the pool, 0.07 WETH for the Treasury.
+    /// @dev What the Seeder does on every commissioning: 0.0225 WETH for the pool, 0.045 WETH for the Treasury.
     function _commission() internal {
         vm.deal(seeder, 1 ether);
         vm.startPrank(seeder);
-        IWETH(weth).deposit{value: 0.1 ether}();
-        IWETH(weth).transfer(address(treasury), 0.1 ether);
-        treasury.receiveCommissioningWeth(0.03 ether, 0.07 ether);
+        IWETH(weth).deposit{value: 0.0675 ether}();
+        IWETH(weth).transfer(address(treasury), 0.0675 ether);
+        treasury.receiveCommissioningWeth(0.0225 ether, 0.045 ether);
         vm.stopPrank();
     }
 
@@ -271,7 +271,7 @@ contract YuzuInkForkTest is Test {
         console.log("WETH paid for 50,000 YUZU", spent);
         assertEq(socketBay.ramTier(1), 3, "tier");
         assertEq(yuzu.balanceOf(address(socketBay)), 50_000e18, "SocketBay received the blades");
-        assertGt(spent, 0.0119 ether, "spent"); // CHANGED 2026-11-27 (Option B): after two mints the pool holds 300,000 YUZU + 0.060 WETH, so 50,000 YUZU costs about 0.01212 WETH incl. the 1% fee (was 0.00909)
+        assertGt(spent, 0.0089 ether, "spent"); // CHANGED 2026-12-12 (live website pricing): after two mints the pool holds 300,000 YUZU + 0.045 WETH, so 50,000 YUZU costs about 0.00909 WETH incl. the 1% fee (UNVERIFIED: fork test not run)
         assertLt(spent, 0.0124 ether, "spent");
         assertEq(user1.balance, 1 ether - spent, "refund");
 

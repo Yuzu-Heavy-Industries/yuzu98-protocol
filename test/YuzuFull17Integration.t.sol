@@ -331,7 +331,7 @@ contract YuzuFull17IntegrationTest is Test {
         assertEq(poolSqrtPrice, expectedSqrtPrice, "pool opening price");
         // CHANGE (v4 alignment): real liquidity units round a few wei under the two amounts
         assertApproxEqAbs(yuzuIs0 ? reserve0 : reserve1, 150_000e18, 1e17, "pool $YUZU");
-        assertApproxEqAbs(yuzuIs0 ? reserve1 : reserve0, 0.03 ether, 1e6, "pool WETH");
+        assertApproxEqAbs(yuzuIs0 ? reserve1 : reserve0, 0.0225 ether, 1e6, "pool WETH");
 
         assertGt(weth.balanceOf(address(vault0)), 0, "vault WETH seed");
         assertGt(kbtc.balanceOf(address(vault0)), 0, "vault kBTC seed");
@@ -342,7 +342,7 @@ contract YuzuFull17IntegrationTest is Test {
     function _publicMintUnitOne(DeployYuzu98V50.DeployedContracts memory d) internal {
         vm.deal(alice, 1 ether);
         vm.prank(alice);
-        d.seeder.commissionMainframe{value: 0.2 ether}(1, SeedMode.US_BASKET, guardian, recovery, new bytes[](0));
+        d.seeder.commissionMainframe{value: 0.15 ether}(1, SeedMode.US_BASKET, guardian, recovery, new bytes[](0));
 
         assertEq(d.mainframe.ownerOf(1), alice, "#0001 owner");
         address v1 = d.mainframe.getVaultAddress(1);
@@ -458,7 +458,7 @@ contract YuzuFull17IntegrationTest is Test {
         vm.deal(alice, 1 ether);
         vm.prank(alice);
         vm.expectRevert(YuzuSeeder.OnlyDeployer.selector);
-        d.seeder.commissionFounderUnitZero{value: 0.2 ether}(alice, guardian, recovery, new bytes[](0));
+        d.seeder.commissionFounderUnitZero{value: 0.15 ether}(alice, guardian, recovery, new bytes[](0));
 
         // Two hours later with no feed update: WETH is still inside its 24h window, wSPYx is outside its 1h window
         vm.warp(block.timestamp + 2 hours);
@@ -569,7 +569,7 @@ contract YuzuFull17IntegrationTest is Test {
         assertEq(d.yuzuToken.balanceOf(eoa), 0, "deployer keeps no $YUZU");
         assertEq(d.yuzuToken.balanceOf(address(deployerScript)), 0, "script keeps no $YUZU");
         assertEq(d.yuzuToken.balanceOf(address(d.seeder)), 150_100_000e18 - 250_000e18, "seeder $YUZU");
-        assertEq(eoa.balance, 1 ether - 0.2 ether - 1, "deployer paid 0.2 ETH + 1 wei Pyth fee");
+        assertEq(eoa.balance, 1 ether - 0.15 ether - 1, "deployer paid 0.15 ETH + 1 wei Pyth fee");
 
         _publicMintUnitOne(d);
     }
@@ -604,21 +604,21 @@ contract YuzuFull17IntegrationTest is Test {
         // #0000 was seeded through the adapter during the deployment; #0001 is a public US_BASKET mint
         _assertUnitZeroAndPool(d);
         _publicMintUnitOne(d);
-        // UPDATED (bankr 2026-11-28): 50/30/15/5 split, seed SEED_SHARE 0.100 ETH (legs 0.040 / 0.040 / 0.020). Was 0.090.
-        assertEq(kbtc.balanceOf(d.deployedVaults[1]), 80_000, "#0001 kBTC: 0.040 WETH at $2,000 / $100,000");
-        assertEq(usdg.balanceOf(d.deployedVaults[1]), 40e6, "#0001 USDG: 0.020 WETH at $2,000");
+        // UPDATED (bankr 2026-12-12): 50/30/15/5 split of 0.150 ETH, seed SEED_SHARE 0.075 ETH (legs 0.030 / 0.030 / 0.015). Was 0.100.
+        assertEq(kbtc.balanceOf(d.deployedVaults[1]), 60_000, "#0001 kBTC: 0.030 WETH at $2,000 / $100,000");
+        assertEq(usdg.balanceOf(d.deployedVaults[1]), 30e6, "#0001 USDG: 0.015 WETH at $2,000");
 
-        // #0002 is a public NON_US_XSTOCK mint: 0.10 WETH -> 200 USDG on V3 -> wSPYx in the v4 pool
+        // #0002 is a public NON_US_XSTOCK mint: 0.075 WETH -> 150 USDG on V3 -> wSPYx in the v4 pool
         (,, uint256 r0, uint256 r1,,,) = poolManager.pools(qPoolId);
         (uint256 rU, uint256 rW) = usdgIs0 ? (r0, r1) : (r1, r0);
-        uint256 netIn = (uint256(200e6) * 9900) / 10000; // the mock pool's 1.00% fee
+        uint256 netIn = (uint256(150e6) * 9900) / 10000; // the mock pool's 1.00% fee
         uint256 expectedWspyx = (rW * netIn) / (rU + netIn);
 
         vm.prank(alice);
-        d.seeder.commissionMainframe{value: 0.2 ether}(1, SeedMode.NON_US_XSTOCK, guardian, recovery, new bytes[](0));
+        d.seeder.commissionMainframe{value: 0.15 ether}(1, SeedMode.NON_US_XSTOCK, guardian, recovery, new bytes[](0));
         assertEq(d.mainframe.ownerOf(2), alice, "#0002 owner");
         assertEq(wspyx.balanceOf(d.deployedVaults[2]), expectedWspyx, "#0002 wSPYx seed through the two-hop path");
-        assertGt(expectedWspyx, 0.39e18, "above the Seeder's 2.50% floor on 0.40 wSPYx");
+        assertGt(expectedWspyx, 0.2925e18, "above the Seeder's 2.50% floor on 0.30 wSPYx (0.075 ETH seed)");
 
         // The adapter keeps nothing and leaves no approval on the V3 router
         assertEq(weth.balanceOf(adapter), 0, "adapter WETH");
@@ -637,12 +637,12 @@ contract YuzuFull17IntegrationTest is Test {
         deployerScript.deployAndWireAll17(p);
     }
 
-    /// @notice #0000 is never skipped: with less than 0.2 ETH the whole deployment reverts.
+    /// @notice #0000 is never skipped: with less than 0.15 ETH the whole deployment reverts.
     function test_RevertsWhenSenderCannotPayForUnitZero() public {
         vm.deal(address(deployerScript), 0.1 ether);
         DeployYuzu98V50.DeployParams memory p = _params(1);
         vm.expectRevert(
-            abi.encodeWithSelector(DeployYuzu98V50.InsufficientEthForUnitZero.selector, 0.1 ether, 0.2 ether)
+            abi.encodeWithSelector(DeployYuzu98V50.InsufficientEthForUnitZero.selector, 0.1 ether, 0.15 ether)
         );
         deployerScript.deployAndWireAll17(p);
     }

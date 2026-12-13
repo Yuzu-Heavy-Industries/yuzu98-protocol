@@ -146,13 +146,13 @@ contract YuzuAuditFixesTest is Test {
 
         bytes[] memory emptyPyth;
         vm.deal(address(this), 10 ether);
-        seeder.commissionFounderUnitZero{value: 0.2 ether}(address(0xF00D), address(0x10), address(0x20), emptyPyth);
+        seeder.commissionFounderUnitZero{value: 0.15 ether}(address(0xF00D), address(0x10), address(0x20), emptyPyth);
 
         address user1 = address(0x1111);
         vm.deal(user1, 1 ether);
         vm.warp(1_760_572_800); // 2026-11-27: the first public mint lands on a 7-day boundary, so Epoch 1 opens exactly 7 days later and is a farm epoch
         vm.prank(user1);
-        seeder.commissionMainframe{value: 0.2 ether}(1, SeedMode.US_BASKET, address(0x30), address(0x40), emptyPyth);
+        seeder.commissionMainframe{value: 0.15 ether}(1, SeedMode.US_BASKET, address(0x30), address(0x40), emptyPyth);
 
         // Unseal unit #1 so grade > 0
         vm.prank(user1);

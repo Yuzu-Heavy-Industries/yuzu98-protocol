@@ -351,7 +351,7 @@ contract YuzuFreezeDistributorEdgesTest is Test {
         );
         mainframe.configureCore(address(seeder), address(treasury), address(cartridge), address(0));
         yuzu.mint(address(seeder), 150_100_000e18);
-        seeder.commissionFounderUnitZero{value: 0.2 ether}(address(0xF00D), address(0x10), address(0x20), empty);
+        seeder.commissionFounderUnitZero{value: 0.15 ether}(address(0xF00D), address(0x10), address(0x20), empty);
 
         vm.deal(user1, 1 ether);
         vm.prank(user1);
@@ -456,7 +456,7 @@ contract YuzuFreezeDistributorEdgesTest is Test {
         assertEq(distributor.unitWeight(1, 1), 0, "gutted before close: 0 weight");
         assertGt(distributor.unitWeight(1, 2), 0, "other unit unaffected");
 
-        // Refurbish mid-epoch 2: 0.120 ETH + 150,000 $YUZU
+        // Refurbish mid-epoch 2: 0.090 ETH + 150,000 $YUZU
         vm.warp(_start(2) + 1 days);
         yuzu.mint(user1, 150_000e18);
         vm.prank(user1);
@@ -466,7 +466,7 @@ contract YuzuFreezeDistributorEdgesTest is Test {
         uint256 yuzuBefore = yuzu.balanceOf(user1);
         vm.prank(user1);
         seeder.recommissionMainframe{value: 0.2 ether}(1, SeedMode3.US_BASKET, empty);
-        assertEq(ethBefore - user1.balance, 0.120 ether, "0.120 ETH");
+        assertEq(ethBefore - user1.balance, 0.090 ether, "0.090 ETH");
         assertEq(yuzuBefore - yuzu.balanceOf(user1), 150_000e18, "150k YUZU");
         assertFalse(mainframe.isGutted(1));
 
