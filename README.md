@@ -47,14 +47,14 @@ All **17 core contracts** are immutable (zero admin upgrade proxies over user cu
 
 ## Economics & Tokenomics
 
-- **Genesis Supply:** `1,000` units (`#0000` Founder HQ excluded from Eco Farm + `#0001–#0999` continuous open mint at `0.200 ETH`, zero allowlists or insider discounts).
-- **Atomic `50/30/15/5` Commissioning Split (`0.200 ETH`):**
-  - `50%` (`0.100 ETH`) seeds the buyer's own vault on block one (`US_BASKET`: 40% WETH / 40% kBTC / 20% USDG, or `NON_US_XSTOCK`: 100% wSPYx).
-  - `30%` (`0.060 ETH`) routes to the 3-of-5 Treasury Safe.
-  - `15%` (`0.030 ETH`) pairs with `150,000 $YUZU` into permanent Uniswap v4 LP guarded by `YuzuPoolHook` (`0x2880`).
-  - `5%` (`0.010 ETH`) seeds the weekly `4.00%` WETH Epoch Pool.
+- **Genesis Supply:** `1,000` units (`#0000` Founder HQ excluded from Eco Farm + `#0001`–`#0999` continuous open mint at `0.150 ETH`, zero allowlists or insider discounts).
+- **Atomic `50/30/15/5` Commissioning Split (`0.150 ETH`):**
+  - `50%` (`0.075 ETH`) seeds the buyer's own vault on block one (`US_BASKET`: 40% WETH / 40% kBTC / 20% USDG, or `NON_US_XSTOCK`: 100% wSPYx).
+  - `30%` (`0.045 ETH`) routes to the 3-of-5 Treasury Safe.
+  - `15%` (`0.0225 ETH`) pairs with `112,500 $YUZU` into permanent Uniswap v4 LP guarded by `YuzuPoolHook` (`0x2880`).
+  - `5%` (`0.0075 ETH`) seeds the weekly `4.00%` WETH Epoch Pool.
 - **`$YUZU` Token:** Fixed `1,000,000,000` supply (non-mintable). All protocol `$YUZU` buybacks burn permanently to `0x000000000000000000000000000000000000dEaD`.
-- **Refurbishment Loop:** Raiding the `0.100 ETH` seed returns `80%` to the owner and forfeits `20%` salvage WETH + `100%` seated RAM + unvested farm credits to active holders. Gutted shells can be restored via `recommissionMainframe` for `0.120 ETH` + `150,000 $YUZU`.
+- **Refurbishment Loop:** Raiding the `0.075 ETH` seed returns `80%` to the owner, drops weight to `0.00x`, and forfeits `20%` salvage WETH + `100%` seated RAM + unvested 26-week Eco Farm credits to active holders. Gutted shells can be restored via `recommissionMainframe` for `0.090 ETH` (`0.075` fresh seed + `0.0075` WETH Pool + `0.0075` Safe) + `150,000` market `$YUZU`.
 
 ---
 
