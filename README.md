@@ -22,7 +22,7 @@ All **17 core contracts** are immutable (zero admin upgrade proxies over user cu
 | **`YuzuAccount`** | `24,097 / 24,576 B` (`479 B` spare) | ERC-6551 smart vault, Two-Wallet Enclave, Fences `F1–F8`, Claim Relay |
 | **`YuzuTreasury`** | `19,699 / 24,576 B` (`4,877 B` spare) | Fee escrow, Slot-2 skims, Uniswap v4 LP, `100%` `$YUZU` buy-and-burn (`0x...dEaD`) |
 | **`YuzuCartridge`** | `18,312 / 24,576 B` (`6.1 KB` spare) | Modular Slot-2 yield venues & buy-only `$0`-NAV Tier B (`YuzuEcoDesk`, `3%` 24h cap) |
-| **`YuzuSeeder`** | `15,605 / 24,576 B` (`17,033 B` init) | Atomic `0.200 ETH` `50/30/15/5` commissioning & `0.120 ETH` refurbishment loop |
+| **`YuzuSeeder`** | `15,605 / 24,576 B` (`17,033 B` init) | Atomic `0.150 ETH` `50/30/15/5` commissioning & `0.090 ETH` refurbishment loop |
 | **`YuzuRegistry`** | `9,809 B` runtime (`32,790 / 49,152 B` init) | Day-0 routes (9 markets / 28 routes), `48h` 3-of-5 Safe timelock (`0h` revoke) |
 | **Remaining 12 Contracts** | All EIP-170 Safe | `YuzuToken`, `Yuzu98v2`, `YuzuNavLens`, `YuzuPriceArchive`, `YuzuV3TwapFeed`, `YuzuSocketBay`, `YuzuPoolHook` (`0x2880`), `YuzuDistributor`, `YuzuStrategyRegistry`, `YuzuDefaultRom`, `YuzuRenderer` (100% on-chain SVG), `YuzuAccountCompanion` |
 
@@ -38,7 +38,7 @@ All **17 core contracts** are immutable (zero admin upgrade proxies over user cu
   - **F3:** Single-swap notional capped at `20%` of Liquid NAV.
   - **F4:** Oracle freshness + `24/5` equity market guard (crypto remains `24/7`); governance policy prohibits listing any asset with Pyth as its sole price feed.
   - **F5:** Per-trade max loss `1.00%` (`99.00%` NAV retention) + linearly draining `24h` Loss Budget (`300 bps` default, configurable `50–500 bps`).
-  - **F6:** Reserved `0.100 ETH` `seedUnits[]` floor untouchable by swaps or Slot-2 collateral.
+  - **F6:** Reserved `0.075 ETH` `seedUnits[]` floor untouchable by swaps or Slot-2 collateral.
   - **F7:** 3-state Listing Bolt (`UNBOLTED` / `BOLTED` / `UNBOLTING` with `24h` freeze + `24h` re-bolt cooldown) prevents mid-sale vault rugs and resets old Guardian/AI/Recovery keys on transfer.
   - **F8:** Swap output recipient hard-locked to `address(this)`.
   - **9.3 (`NO_UNIT_IN_VAULT`):** Enforced in `Yuzu98v2._update()` so no Mainframe can be trapped inside another Mainframe's vault.
