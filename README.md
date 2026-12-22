@@ -80,4 +80,4 @@ forge test --no-match-path "test/*Fork*"
 forge test --match-contract YuzuInvariants --fuzz-runs 1024
 
 # Run live Ink Mainnet (57073) fork suite
-forge test --match-path "test/*Fork*" --fork-url [https://rpc-gel.inkonchain.com](https://rpc-gel.inkonchain.com)
+forge test --match-path "test/*Fork*" --fork-url https://rpc-gel.inkonchain.com
