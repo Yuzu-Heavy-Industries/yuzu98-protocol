@@ -346,16 +346,17 @@ contract YuzuClaimRelayTest is Test {
         vault.claimExternalNftReward(address(wethNft), data, guard);
         assertEq(weth.balanceOf(address(vault)) - wethBefore, 0.02 ether, "owner claim paid into the vault");
 
-        // CHANGED (Final Freeze Patch 2026-11-27): the claim relay is Owner-only, a live AI session key is refused
+        // CHANGED (Vault Autonomy 2026-12-21, reverses Final Freeze Patch 2026-11-27): the live AI key claims too
+        vm.expectEmit(true, true, true, true, address(vault));
+        emit ExternalRewardClaimed(aiAgent, address(wethNft), SEL_CLAIM, 0);
         vm.prank(aiAgent);
-        vm.expectRevert(YuzuAccount.OnlyOwner.selector);
         vault.claimExternalNftReward(address(wethNft), data, guard);
-        assertEq(weth.balanceOf(address(vault)) - wethBefore, 0.02 ether, "AI key claim refused, nothing more paid");
+        assertEq(weth.balanceOf(address(vault)) - wethBefore, 0.04 ether, "AI key claim paid into the vault");
 
         assertEq(wethNft.ownerOf(7), address(vault), "NFT never left");
         assertEq(weth.balanceOf(owner), 0);
         assertEq(weth.balanceOf(aiAgent), 0);
-        assertEq(lens.getLiquidNavUsd(address(vault)) - navBefore, 40e18, "0.02 WETH at $2,000 entered Liquid NAV");
+        assertEq(lens.getLiquidNavUsd(address(vault)) - navBefore, 80e18, "2 x 0.02 WETH at $2,000 entered Liquid NAV");
         assertEq(weth.allowance(address(vault), address(wethNft)), 0);
     }
 
@@ -373,11 +374,10 @@ contract YuzuClaimRelayTest is Test {
         vault.claimExternalNftReward(address(usdgNft), data, guard);
         assertEq(usdg.balanceOf(address(vault)), 50e6, "2 terminals x 25 USDG");
 
-        vm.prank(aiAgent);
-        vm.expectRevert(YuzuAccount.OnlyOwner.selector); // CHANGED (Final Freeze Patch 2026-11-27): Owner-only
+        vm.prank(aiAgent); // CHANGED (Vault Autonomy 2026-12-21): the live AI key claims too
         vault.claimExternalNftReward(address(usdgNft), data, guard);
-        assertEq(usdg.balanceOf(address(vault)), 50e6);
-        assertEq(lens.getLiquidNavUsd(address(vault)) - navBefore, 50e18, "50 USDG entered Liquid NAV");
+        assertEq(usdg.balanceOf(address(vault)), 100e6, "2 claims x 2 terminals x 25 USDG");
+        assertEq(lens.getLiquidNavUsd(address(vault)) - navBefore, 100e18, "100 USDG entered Liquid NAV");
         assertEq(usdgNft.balanceOf(address(vault)), 2);
     }
 
@@ -397,12 +397,11 @@ contract YuzuClaimRelayTest is Test {
         assertEq(weth.balanceOf(address(vault)) - wethBefore, 0.3 ether, "exact ETH delta wrapped");
         assertEq(address(vault).balance, 1 ether, "earlier native ETH untouched");
 
-        vm.prank(aiAgent);
-        vm.expectRevert(YuzuAccount.OnlyOwner.selector); // CHANGED (Final Freeze Patch 2026-11-27): Owner-only
+        vm.prank(aiAgent); // CHANGED (Vault Autonomy 2026-12-21): the live AI key claims too
         vault.claimExternalNftReward(address(ethNft), data, guard);
-        assertEq(weth.balanceOf(address(vault)) - wethBefore, 0.3 ether);
+        assertEq(weth.balanceOf(address(vault)) - wethBefore, 0.6 ether);
         assertEq(address(vault).balance, 1 ether);
-        assertEq(address(weth).balance, 0.3 ether, "the ETH sits in WETH");
+        assertEq(address(weth).balance, 0.6 ether, "the ETH sits in WETH");
         assertEq(aiAgent.balance, 0);
         assertEq(owner.balance, 0);
     }
@@ -452,7 +451,7 @@ contract YuzuClaimRelayTest is Test {
             vm.expectRevert(YuzuAccount.ClaimRelayNotAllowed.selector);
             vault.claimExternalNftReward(address(wethNft), calls[i], guard);
             vm.prank(aiAgent);
-            vm.expectRevert(YuzuAccount.OnlyOwner.selector); // CHANGED (Final Freeze Patch 2026-11-27): the caller check comes first
+            vm.expectRevert(YuzuAccount.ClaimRelayNotAllowed.selector); // CHANGED (Vault Autonomy 2026-12-21)
             vault.claimExternalNftReward(address(wethNft), calls[i], guard);
         }
         assertEq(wethNft.ownerOf(7), address(vault));
@@ -475,14 +474,14 @@ contract YuzuClaimRelayTest is Test {
         // Callers: a stranger, the Guardian, and an expired AI key
         bytes memory good = abi.encodeCall(MockRewardNft.claimRewards, (7));
         vm.prank(attacker);
-        vm.expectRevert(YuzuAccount.OnlyOwner.selector);
+        vm.expectRevert(YuzuAccount.OnlyOwnerOrAi.selector);
         vault.claimExternalNftReward(address(wethNft), good, guard);
         vm.prank(guardian);
-        vm.expectRevert(YuzuAccount.OnlyOwner.selector);
+        vm.expectRevert(YuzuAccount.OnlyOwnerOrAi.selector);
         vault.claimExternalNftReward(address(wethNft), good, guard);
         _skip(31 days);
         vm.prank(aiAgent);
-        vm.expectRevert(YuzuAccount.OnlyOwner.selector);
+        vm.expectRevert(YuzuAccount.OnlyOwnerOrAi.selector);
         vault.claimExternalNftReward(address(wethNft), good, guard);
 
         // After the multisig removes the pair, the claim is closed at once
@@ -575,7 +574,7 @@ contract YuzuClaimRelayTest is Test {
         // The freeze also wipes the Slot-3 AI key, so the old AI key is refused like any stranger
         assertEq(vault.aiSessionKey(), address(0));
         vm.prank(aiAgent);
-        vm.expectRevert(YuzuAccount.OnlyOwner.selector);
+        vm.expectRevert(YuzuAccount.OnlyOwnerOrAi.selector);
         vault.claimExternalNftReward(address(wethNft), data, guard);
         vm.prank(guardian);
         vault.guardianUnfreeze();
@@ -588,7 +587,7 @@ contract YuzuClaimRelayTest is Test {
         vm.expectRevert(YuzuAccount.VaultNotLive.selector);
         vault.claimExternalNftReward(address(wethNft), data, guard);
         vm.prank(aiAgent);
-        vm.expectRevert(YuzuAccount.OnlyOwner.selector); // CHANGED (Final Freeze Patch 2026-11-27): the caller check comes first
+        vm.expectRevert(YuzuAccount.VaultNotLive.selector); // CHANGED (Vault Autonomy 2026-12-21)
         vault.claimExternalNftReward(address(wethNft), data, guard);
         mainframe.guardianForceUnbolt(1);
 
@@ -603,7 +602,7 @@ contract YuzuClaimRelayTest is Test {
         vm.expectRevert(YuzuAccount.VaultNotLive.selector);
         vault.claimExternalNftReward(address(wethNft), data, guard);
         vm.prank(aiAgent);
-        vm.expectRevert(YuzuAccount.OnlyOwner.selector); // CHANGED (Final Freeze Patch 2026-11-27): the caller check comes first
+        vm.expectRevert(YuzuAccount.VaultNotLive.selector); // CHANGED (Vault Autonomy 2026-12-21)
         vault.claimExternalNftReward(address(wethNft), data, guard);
         assertEq(weth.balanceOf(address(vault)) - wethBefore, 0.02 ether);
     }
