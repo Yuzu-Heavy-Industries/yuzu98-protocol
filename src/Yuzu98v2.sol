@@ -11,6 +11,16 @@ import {
     IYuzuRendererMinimal
 } from "./interfaces/IYuzuPhase3Interfaces.sol";
 
+/// @dev Commit 2: the renderer admin is read live from the registry the cartridge already holds (immutable there), so
+///      no constructor or configureCore signature changes and an admin rotation in the registry carries over.
+interface IYuzuCartridgeRegistryView {
+    function registry() external view returns (address);
+}
+
+interface IYuzuRegistryAdminView {
+    function admin() external view returns (address);
+}
+
 /// @title Yuzu98v2 — Contract 01 of 16 (YUZU-98 Master Specification v4.9, Sections 3, 4, 7.4, 9.2, 9.3, 10)
 /// @notice Non-upgradeable ERC-721 mainframe contract (#0000 - #0999) implementing:
 ///         1. Two-block commit-reveal unsealing (`mod 999`) with 256-block production fallback.
@@ -61,6 +71,13 @@ contract Yuzu98v2 is ERC721, IERC2981 {
 
     bool private _inRecoveryTransfer;
 
+    // Commit 2 (2026-12-21): 48h-timelocked renderer swap. Touches ONLY `renderer` / these two slots: zero authority over
+    // ownership, custody, ERC-6551 vaults, bolt state or any fence.
+    uint256 public constant RENDERER_TIMELOCK = 48 hours;
+    uint256 public constant RENDERER_EXPIRY_WINDOW = 7 days;
+    address public pendingRenderer;
+    uint256 public pendingRendererReadyAt;
+
     event CoreConfigured(address seeder, address treasury, address cartridge, address renderer);
     event MainframeMinted(uint256 indexed tokenId, address indexed owner, address vault);
     event UnsealCommitted(uint256 indexed tokenId, uint256 targetBlock);
@@ -70,6 +87,11 @@ contract Yuzu98v2 is ERC721, IERC2981 {
     event UnitUnbolted(uint256 indexed tokenId, bool forcedByGuardian);
     event UnitGuttedSet(uint256 indexed tokenId, bool isGutted);
     event GuardianRecoveryExecuted(uint256 indexed tokenId, address indexed from, address indexed recoveryAddress);
+    event RendererQueued(address indexed newRenderer, uint256 readyAt);
+    event RendererUpdated(address indexed oldRenderer, address indexed newRenderer);
+    event RendererCancelled(address indexed cancelledRenderer);
+    /// @dev ERC-4906.
+    event BatchMetadataUpdate(uint256 _fromTokenId, uint256 _toTokenId);
 
     error ZeroAddress();
     error OnlyDeployer();
@@ -91,6 +113,12 @@ contract Yuzu98v2 is ERC721, IERC2981 {
     error TransferRequiresBoltedState();
     error NoUnitInVault();
     error InvalidRecoverySignature();
+    error OnlyRegistryAdmin();
+    error InvalidRenderer();
+    error RendererOpPending();
+    error NoRendererOp();
+    error RendererOpNotReady();
+    error RendererOpExpired();
 
     constructor() ERC721("YUZU-98 Sovereign Mainframe", "YUZU98") {
         deployer = msg.sender;
@@ -367,7 +395,56 @@ contract Yuzu98v2 is ERC721, IERC2981 {
         return IYuzuRendererMinimal(renderer).tokenURI(tokenId);
     }
 
+    // =========================================================================
+    // 6. TIMELOCKED RENDERER UPGRADE (Commit 2: metadata / SVG only)
+    // =========================================================================
+
+    function _requireRegistryAdmin() internal view {
+        address c = cartridge;
+        if (c == address(0)) revert OnlyRegistryAdmin();
+        if (msg.sender != IYuzuRegistryAdminView(IYuzuCartridgeRegistryView(c).registry()).admin()) {
+            revert OnlyRegistryAdmin();
+        }
+    }
+
+    /// @notice Queue a renderer swap. Registry admin only. 48h delay, 7-day execution window, no bypass.
+    function queueSetRenderer(address newRenderer) external returns (uint256 readyAt) {
+        _requireRegistryAdmin();
+        if (newRenderer == address(0) || newRenderer.code.length == 0) revert InvalidRenderer();
+        if (pendingRendererReadyAt != 0) revert RendererOpPending(); // cancel (or let it be executed) first
+        readyAt = block.timestamp + RENDERER_TIMELOCK;
+        pendingRenderer = newRenderer;
+        pendingRendererReadyAt = readyAt;
+        emit RendererQueued(newRenderer, readyAt);
+    }
+
+    function executeSetRenderer() external {
+        _requireRegistryAdmin();
+        uint256 readyAt = pendingRendererReadyAt;
+        if (readyAt == 0) revert NoRendererOp();
+        if (block.timestamp < readyAt) revert RendererOpNotReady();
+        if (block.timestamp > readyAt + RENDERER_EXPIRY_WINDOW) revert RendererOpExpired();
+        address newRenderer = pendingRenderer;
+        if (newRenderer.code.length == 0) revert InvalidRenderer();
+        address old = renderer;
+        renderer = newRenderer;
+        delete pendingRenderer;
+        delete pendingRendererReadyAt;
+        emit RendererUpdated(old, newRenderer);
+        emit BatchMetadataUpdate(0, type(uint256).max);
+    }
+
+    function cancelSetRenderer() external {
+        _requireRegistryAdmin();
+        if (pendingRendererReadyAt == 0) revert NoRendererOp();
+        address cancelled = pendingRenderer;
+        delete pendingRenderer;
+        delete pendingRendererReadyAt;
+        emit RendererCancelled(cancelled);
+    }
+
     function supportsInterface(bytes4 interfaceId) public view override(ERC721, IERC165) returns (bool) {
-        return interfaceId == type(IERC2981).interfaceId || super.supportsInterface(interfaceId);
+        return interfaceId == type(IERC2981).interfaceId || interfaceId == 0x49064906 // ERC-4906
+            || super.supportsInterface(interfaceId);
     }
 }
