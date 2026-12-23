@@ -241,7 +241,7 @@ contract YuzuInkForkTest is Test {
         uint256 added = treasury.totalYuzuAddedToLp();
         console.log("YUZU into the pool at open", added);
         console.log("WETH left unpaired at open", treasury.lpReserveWethPending());
-        assertApproxEqAbs(added, 150_000e18, 1e17, "YUZU added");
+        assertApproxEqAbs(added, 112_500e18, 1e17, "YUZU added"); // CHANGED 2026-12-22: Option B opening price 5,000,000 YUZU per WETH, 0.0225 WETH pairs with 112,500 YUZU (was 150,000 at the old 6.67M price)
         assertEq(yuzu.balanceOf(pm), added, "PoolManager holds exactly what the Treasury was debited");
         assertApproxEqAbs(treasury.lpReserveWethPending(), 0, 1e6, "WETH used");
         assertGt(treasury.lockedLiquidity(), 0, "liquidity");
@@ -251,7 +251,7 @@ contract YuzuInkForkTest is Test {
         units.setUnit(1, user1, vault1, false);
         units.setCommissioned(2, block.timestamp);
         _commission();
-        assertApproxEqAbs(treasury.totalYuzuAddedToLp(), 300_000e18, 2e17, "YUZU added after #0001");
+        assertApproxEqAbs(treasury.totalYuzuAddedToLp(), 225_000e18, 2e17, "YUZU added after #0001"); // CHANGED 2026-12-22: 2 x 112,500 at the Option B price (was 300,000)
         _assertTreasuryLedgers("after #0001");
 
         // 4. Launch Gate on the real PoolManager: an outside wallet cannot buy $YUZU
@@ -271,8 +271,8 @@ contract YuzuInkForkTest is Test {
         console.log("WETH paid for 50,000 YUZU", spent);
         assertEq(socketBay.ramTier(1), 3, "tier");
         assertEq(yuzu.balanceOf(address(socketBay)), 50_000e18, "SocketBay received the blades");
-        assertGt(spent, 0.0089 ether, "spent"); // CHANGED 2026-12-12 (live website pricing): after two mints the pool holds 300,000 YUZU + 0.045 WETH, so 50,000 YUZU costs about 0.00909 WETH incl. the 1% fee (UNVERIFIED: fork test not run)
-        assertLt(spent, 0.0124 ether, "spent");
+        assertGt(spent, 0.0125 ether, "spent"); // CHANGED 2026-12-22: pool holds 225,000 YUZU + 0.045 WETH after two mints (Option B price), so 50,000 YUZU costs 0.045*50000/175000 = 0.01286 WETH + 1% fee = about 0.01299; old bounds assumed a 300,000 YUZU pool (0.00909) // CHANGED 2026-12-12 (live website pricing): after two mints the pool holds 300,000 YUZU + 0.045 WETH, so 50,000 YUZU costs about 0.00909 WETH incl. the 1% fee (UNVERIFIED: fork test not run)
+        assertLt(spent, 0.0135 ether, "spent");
         assertEq(user1.balance, 1 ether - spent, "refund");
 
         // 6. Selling is open to anyone during the gate
