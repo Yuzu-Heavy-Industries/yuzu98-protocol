@@ -139,6 +139,10 @@ interface IYuzuAccountCompanion {
     function routeDeskFee(address asset, uint256 amount) external;
     function routeSalvage(address asset, uint256 amount) external;
     function routeRunFee(uint256 authorTokenId, uint256 runFee) external;
+    // ADDED (Vault Autonomy 2026-12-21): claim relay invariants, view only. The vault passes the snapshot through
+    // untouched (opaque bytes), so it does no array decoding itself.
+    function snapshotClaim(address vault, bool isAi, address[] calldata guardedNfts) external view returns (bytes memory snap);
+    function verifyClaim(address vault, bytes calldata snap) external view;
 }
 
 interface IYuzuCartridgePolicy {
