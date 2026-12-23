@@ -3,16 +3,11 @@ pragma solidity 0.8.24;
 
 import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 import {ChassisRenderData} from "../interfaces/IYuzuPhase6Interfaces.sol";
+import {YuzuSvgPaletteLib as P} from "./YuzuSvgPaletteLib.sol";
 
-/// @title YuzuSvgChassisLib — Contract 12 of 16 (YUZU-98 Master Specification v4.9, Sections 4.1, 10.1)
-/// @notice External SVG library rendering the physical bezel and lower CPU deck of the 5 unsealed PC-9801 chassis grades:
-///         - Grade 5 HQ_MAINFRAME (#0000): Matte Obsidian housing, 24K Gold sweep, gold rivets/keylock/eject buttons.
-///         - Grade 4 PROTOTYPE: Brushed Titanium housing, Prototype sweep (4.5s), cyan phosphor (#00E5FF).
-///         - Grade 3 LABORATORY: 1998 SGI Cleanroom Ceramic Teal-Cobalt (#2C5C70), neon-green CRT (#33FF77).
-///         - Grade 2 COMMERCIAL: Gunmetal Slate (#2E3238), warm cream-amber CRT (#FFF0C2).
-///         - Grade 1 PRODUCTION: Classic 1998 NEC Warm Beige (#DFD9CA), classic Yuzu amber CRT (#FFB000).
-///         Also renders the centered swivel pedestal (x=180), Dual 3.5" Floppy Disk Drives (A: & B:),
-///         the 5-socket RAM bank LEDs, and the physical `|` / `O` power rocker switch.
+/// @title YuzuSvgChassisLib — PC-9801 upper monitor frame (YUZU-98 v4.9 Sections 4.1, 10.1)
+/// @notice Port of the upper-monitor half of `buildWorkstationSVG` from web-sepolia/app.html: opening <svg>, gradient defs,
+///         grade palettes, beveled housing, header strip, side vents and CRT bezel.
 library YuzuSvgChassisLib {
     using Strings for uint256;
 
@@ -26,146 +21,80 @@ library YuzuSvgChassisLib {
     }
 
     function phosphorColor(uint8 grade) public pure returns (string memory) {
-        if (grade == 5) return "#FFD700"; // 24K Gold phosphor for #0000
-        if (grade == 4) return "#00E5FF"; // Cyan phosphor
-        if (grade == 3) return "#33FF77"; // Neon-green phosphor
-        if (grade == 2) return "#FFF0C2"; // Cream-amber phosphor
-        return "#FFB000";                 // Classic Yuzu amber phosphor
+        if (grade == 5) return "#D4AF37";
+        if (grade == 4) return "#00E5FF";
+        if (grade == 3) return "#33FF77";
+        if (grade == 2) return "#FFF0C2";
+        return "#FFB000";
     }
 
-    function housingColor(uint8 grade) public pure returns (string memory) {
-        if (grade == 5) return "#141418"; // Matte Obsidian
-        if (grade == 4) return "#7A828C"; // Brushed Titanium
-        if (grade == 3) return "#2C5C70"; // SGI Cleanroom Ceramic Teal-Cobalt
-        if (grade == 2) return "#2E3238"; // Gunmetal Slate
-        return "#DFD9CA";                 // Classic 1998 NEC Warm Beige
+    function renderFrame(ChassisRenderData memory d) external pure returns (string memory) {
+        string memory u = d.tokenId.toString();
+        P.Pal memory p = P.pal(d.grade, d.isGutted, u);
+        return string(abi.encodePacked(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="100%" height="100%" shape-rendering="crispEdges">',
+            _defs(d.grade, u, p),
+            _monitor(d, p),
+            '<rect x="60" y="38" width="240" height="150" fill="', p.bezel, '" stroke="', d.grade == 5 ? "#D4AF37" : "#0F172A", '" stroke-width="2"/>',
+            '<rect x="64" y="40" width="232" height="144" fill="#03060A"/>'
+        ));
     }
 
-    function renderChassisAndDeck(ChassisRenderData memory d, string memory innerCrtSvg)
-        external
-        pure
-        returns (string memory)
-    {
-        string memory hColor = housingColor(d.grade);
-        string memory pColor = phosphorColor(d.grade);
-        string memory accentColor = d.grade == 5 ? "#FFD700" : "#475569";
-
-        return string(
-            abi.encodePacked(
-                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" width="100%" height="100%">',
-                _renderDefs(d.grade),
-                '<rect width="360" height="420" fill="#0B0D10"/>',
-                // Upper CRT Monitor Bezel
-                '<rect x="28" y="18" width="304" height="236" rx="10" fill="',
-                hColor,
-                '" stroke="',
-                accentColor,
-                '" stroke-width="2"/>',
-                // Inner CRT Screen Recess
-                '<rect x="44" y="34" width="272" height="196" rx="6" fill="#080A0C" stroke="#1E293B" stroke-width="2"/>',
-                innerCrtSvg,
-                // Centered Monitor-to-Deck Swivel Pedestal (x=180)
-                '<rect x="130" y="254" width="100" height="16" fill="',
-                hColor,
-                '" stroke="',
-                accentColor,
-                '" stroke-width="1.5"/>',
-                '<line x1="180" y1="254" x2="180" y2="270" stroke="',
-                accentColor,
-                '" stroke-width="1"/>',
-                // Lower CPU Deck & NEC C-Bus Backplane
-                _renderLowerCpuDeck(d, hColor, pColor, accentColor),
-                _renderSweepOverlay(d.grade),
-                '</svg>'
-            )
-        );
+    function _defs(uint8 g, string memory u, P.Pal memory p) internal pure returns (string memory) {
+        return string(abi.encodePacked(
+            '<defs><clipPath id="sc_', u, '"><rect x="66" y="42" width="228" height="140"/></clipPath>',
+            '<clipPath id="cc_', u, '"><rect x="44" y="20" width="272" height="190"/><rect x="24" y="226" width="312" height="106"/></clipPath>',
+            '<pattern id="vt_', u, '" x="42" y="42" width="276" height="6" patternUnits="userSpaceOnUse">',
+            _ventTile(p),
+            '</pattern>',
+            '<pattern id="sl_', u, '" x="66" y="44" width="228" height="4" patternUnits="userSpaceOnUse"><rect width="228" height="1" fill="#000000" fill-opacity="0.28"/></pattern>',
+            g == 4 ? _protoDefs(u) : (g == 5 ? _founderDefs(u) : ""),
+            '</defs>'
+        ));
     }
 
-    function _renderDefs(uint8 grade) internal pure returns (string memory) {
-        if (grade == 5) {
-            return '<defs><linearGradient id="goldSweep" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFD700" stop-opacity="0.22"/><stop offset="50%" stop-color="#FFF8DC" stop-opacity="0.0"/><stop offset="100%" stop-color="#FFD700" stop-opacity="0.18"/></linearGradient></defs>';
-        }
-        if (grade == 4) {
-            return '<defs><linearGradient id="protoSweep" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00E5FF" stop-opacity="0.18"/><stop offset="100%" stop-color="#00E5FF" stop-opacity="0.0"/></linearGradient></defs>';
-        }
-        return "";
+    function _ventTile(P.Pal memory p) internal pure returns (string memory) {
+        return string(abi.encodePacked(
+            '<rect x="5" width="8" height="2" fill="', p.ventFill, '"/><rect x="5" y="2" width="4" height="1" fill="', p.ventHi, '"/>',
+            '<rect x="263" width="8" height="2" fill="', p.ventFill, '"/><rect x="267" y="2" width="4" height="1" fill="', p.ventHi, '"/>',
+            '<rect width="2" height="3" fill="', p.bevelDark, '"/><rect x="274" width="2" height="3" fill="', p.bevelDark, '"/>'
+        ));
     }
 
-    function _renderLowerCpuDeck(
-        ChassisRenderData memory d,
-        string memory hColor,
-        string memory pColor,
-        string memory accentColor
-    ) internal pure returns (string memory) {
-        string memory powerLabel = d.isGutted ? "O // OFF" : "| // 98MHz";
-        string memory powerLed = d.isGutted ? "#EF4444" : pColor;
-
-        return string(
-            abi.encodePacked(
-                '<rect x="20" y="270" width="320" height="126" rx="6" fill="',
-                hColor,
-                '" stroke="',
-                accentColor,
-                '" stroke-width="2"/>',
-                // Dual 3.5" Floppy Disk Drives (A: & B:)
-                '<rect x="210" y="284" width="114" height="22" rx="2" fill="#181B20" stroke="',
-                accentColor,
-                '" stroke-width="1"/>',
-                '<text x="218" y="299" fill="#94A3B8" font-family="monospace" font-size="9">A:</text>',
-                '<rect x="304" y="290" width="14" height="10" fill="',
-                accentColor,
-                '"/>',
-                '<rect x="210" y="312" width="114" height="22" rx="2" fill="#181B20" stroke="',
-                accentColor,
-                '" stroke-width="1"/>',
-                '<text x="218" y="327" fill="#94A3B8" font-family="monospace" font-size="9">B:</text>',
-                '<rect x="304" y="318" width="14" height="10" fill="',
-                accentColor,
-                '"/>',
-                // 5-Socket RAM Bank (T1..T5 LEDs)
-                _renderRamBankLeds(d.ramTier, d.isGutted, pColor),
-                // Physical Power Rocker Switch (`|` / `O`)
-                '<rect x="34" y="284" width="68" height="36" rx="3" fill="#14171C" stroke="',
-                powerLed,
-                '" stroke-width="1.5"/>',
-                '<text x="68" y="306" fill="',
-                powerLed,
-                '" font-family="monospace" font-size="9" font-weight="bold" text-anchor="middle">',
-                powerLabel,
-                '</text>'
-            )
-        );
+    function _protoDefs(string memory u) internal pure returns (string memory) {
+        return string(abi.encodePacked(
+            '<linearGradient id="pb_', u, '" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F1F5F9"/><stop offset="30%" stop-color="#CBD5E1"/><stop offset="52%" stop-color="#FFFFFF"/><stop offset="75%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#E2E8F0"/></linearGradient>',
+            '<linearGradient id="pf_', u, '" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#CBD5E1"/><stop offset="45%" stop-color="#F8FAFC"/><stop offset="60%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#E2E8F0"/></linearGradient>',
+            '<linearGradient id="sh_', u, '" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.32"/><stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/></linearGradient>'
+        ));
     }
 
-    function _renderRamBankLeds(uint8 ramTier, bool isGutted, string memory activeColor)
-        internal
-        pure
-        returns (string memory)
-    {
-        bytes memory leds;
-        for (uint8 i = 1; i <= 5; i++) {
-            uint256 x = 34 + uint256(i - 1) * 28;
-            bool lit = !isGutted && (ramTier >= i);
-            string memory fill = lit ? activeColor : "#1E242B";
-            leds = abi.encodePacked(
-                leds,
-                '<rect x="',
-                x.toString(),
-                '" y="346" width="22" height="32" rx="2" fill="',
-                fill,
-                '" stroke="#334155" stroke-width="1"/>'
-            );
-        }
-        return string(leds);
+    function _founderDefs(string memory u) internal pure returns (string memory) {
+        return string(abi.encodePacked(
+            '<linearGradient id="fb_', u, '" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1E222D"/><stop offset="28%" stop-color="#15181F"/><stop offset="52%" stop-color="#38301E"/><stop offset="76%" stop-color="#15181F"/><stop offset="100%" stop-color="#292419"/></linearGradient>',
+            '<linearGradient id="ff_', u, '" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1C2029"/><stop offset="48%" stop-color="#2E291B"/><stop offset="65%" stop-color="#15181F"/><stop offset="100%" stop-color="#262218"/></linearGradient>',
+            '<linearGradient id="fs_', u, '" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#D4AF37" stop-opacity="0"/><stop offset="35%" stop-color="#D4AF37" stop-opacity="0.24"/><stop offset="52%" stop-color="#FFF3A8" stop-opacity="0.46"/><stop offset="70%" stop-color="#FFB000" stop-opacity="0.24"/><stop offset="100%" stop-color="#D4AF37" stop-opacity="0"/></linearGradient>'
+        ));
     }
 
-    function _renderSweepOverlay(uint8 grade) internal pure returns (string memory) {
-        if (grade == 5) {
-            return '<rect x="28" y="18" width="304" height="236" rx="10" fill="url(#goldSweep)" pointer-events="none"/>';
-        }
-        if (grade == 4) {
-            return '<rect x="28" y="18" width="304" height="236" rx="10" fill="url(#protoSweep)" pointer-events="none"><animate attributeName="opacity" values="0.3;1;0.3" dur="4.5s" repeatCount="indefinite"/></rect>';
-        }
-        return "";
+    function _monitor(ChassisRenderData memory d, P.Pal memory p) internal pure returns (string memory) {
+        string memory led = d.isGutted ? "#2D3748" : "#28FF68";
+        return string(abi.encodePacked(
+            '<rect width="360" height="360" fill="#06080E"/><rect x="16" y="332" width="328" height="12" fill="#020306"/>',
+            '<polygon points="56,10 304,10 316,20 44,20" fill="', p.roof, '" stroke="', p.frame, '" stroke-width="1"/>',
+            '<rect x="44" y="20" width="272" height="190" fill="', p.bodyFill, '" stroke="', p.frame, '" stroke-width="2"/>',
+            '<rect x="58" y="24" width="244" height="13" fill="', p.hdr, '" stroke="', p.frame, '" stroke-width="1"/>',
+            '<rect x="65.9" y="25.2" width="1.1" height="1.8" fill="', led, '"/><rect x="67.7" y="25.2" width="1.6" height="1.6" fill="', led, '"/>',
+            _header(d, p)
+        ));
+    }
+
+    function _header(ChassisRenderData memory d, P.Pal memory p) internal pure returns (string memory) {
+        return string(abi.encodePacked(
+            '<circle cx="66.5" cy="31" r="3" fill="', d.isGutted ? "#2D3748" : "#FFB000", '" stroke="', d.isGutted ? "#1E293B" : "#D92B1E", '" stroke-width="1.1"/>',
+            '<text x="74" y="33" fill="', p.hdrTxt, '" font-family="monospace" font-weight="bold" font-size="7.5">', unicode"YUZU HEAVY IND // 柚子重工", '</text>',
+            '<text x="298" y="33" fill="', p.hdrTxt, '" font-family="monospace" font-weight="bold" font-size="7.5" text-anchor="end">TOKYO-1998</text>',
+            '<rect x="42" y="42" width="276" height="144" fill="url(#vt_', d.tokenId.toString(), ')"/>'
+        ));
     }
 }
