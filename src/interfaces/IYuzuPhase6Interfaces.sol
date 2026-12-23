@@ -30,6 +30,8 @@ struct ChassisRenderData {
     uint256 boltEpoch;
     bool aiActive;
     SeedMode seedMode;
+    bool committed; // State 0 only: commitUnseal() was called and the reveal is pending
+    uint256 nftCount; // Commit 2 (2026-12-21): vaulted ERC-721s across registry.getNftCollections(), display only
 }
 
 interface IYuzu98v2View {
@@ -40,10 +42,21 @@ interface IYuzu98v2View {
     function getVaultAddress(uint256 tokenId) external view returns (address);
 }
 
+/// @dev Optional view, read through try/catch so a mainframe/mock without it still renders (committed = false).
+interface IYuzu98v2CommitView {
+    function unsealCommitBlock(uint256 tokenId) external view returns (uint256);
+}
+
 interface IYuzuSocketBayView {
     function ramTier(uint256 tokenId) external view returns (uint8);
     function ramLocked(uint256 tokenId) external view returns (uint256);
     function romBond(uint256 tokenId) external view returns (uint256);
+}
+
+/// @dev Commit 2: optional views the renderer reads through gas-capped low-level calls / try-catch (display only).
+///      YuzuNavLens already exposes `registry()`; YuzuRegistry already exposes `getNftCollections()`.
+interface IYuzuNftListView {
+    function getNftCollections() external view returns (address[] memory);
 }
 
 interface IYuzuNavLensView {
