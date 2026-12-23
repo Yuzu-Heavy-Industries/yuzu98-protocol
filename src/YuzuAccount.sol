@@ -677,29 +677,32 @@ contract YuzuAccount is ReentrancyGuard {
     // 6a. EXTERNAL NFT REWARD CLAIM RELAY (registry-whitelisted target + selector, added 2026-11-26)
     // =========================================================================
 
-    /// @notice Lets the Owner or the Slot-3 AI key claim rewards that an outside contract pays to this vault (for
-    ///         example for an NFT the vault holds) without ejecting anything. The call goes out from the vault with
-    ///         zero ETH, and only to a (target, 4-byte selector) pair whitelisted in YuzuRegistry behind its 48h
+    /// @notice Lets the Owner or the live Slot-3 AI key claim rewards that an outside contract pays to this vault
+    ///         (for example for an NFT the vault holds) without ejecting anything. The call goes out from the vault
+    ///         with zero ETH, and only to a (target, 4-byte selector) pair whitelisted in YuzuRegistry behind its 48h
     ///         timelock. The arguments in `data` are NOT checked. Native ETH that arrives is wrapped into WETH.
-    ///         After the call the seed reserve must be intact and no collection in `guardedNfts` may hold fewer of
-    ///         this vault's tokens than before. `guardedNfts` is chosen by the caller: a collection left out of it
-    ///         is not checked. No price feed is read, so claims work while equity feeds are paused.
+    ///         After the call: the seed reserve must be intact, and no priced asset (registry.getPricedAssets) may
+    ///         hold less than before (balances only, no price feed is read, so claims work while equity feeds are
+    ///         closed). Owner: no collection in `guardedNfts` may hold fewer of this vault's tokens than before.
+    ///         AI key: `guardedNfts` is ignored and every ERC-721 in registry.getNftCollections() is checked
+    ///         instead (paused ones included, ERC-1155-only collections skipped by ERC-165). The snapshot and the
+    ///         check run in YuzuAccountCompanion as view calls.
+    /// @dev CHANGED (Vault Autonomy 2026-12-21): EXPLICIT REVERSAL of the Final Freeze Patch 2026-11-27 Owner-only
+    ///      line. The AI key may claim again, behind the companion invariants above.
     function claimExternalNftReward(address target, bytes calldata data, address[] calldata guardedNfts)
         external
         nonReentrant
     {
-        _onlyOwner(); // CHANGED (Final Freeze Patch 2026-11-27): Owner only, the AI session key can no longer claim
+        _onlyOwnerOrAi();
         _whenLive();
         if (data.length < 4 || target == address(this)) revert ClaimRelayNotAllowed();
         bytes4 sel = bytes4(data[:4]);
         if (!IYuzuClaimRelayRegistry(address(registry)).isAllowedClaimRelay(target, sel)) revert ClaimRelayNotAllowed();
 
+        // An Owner who set the AI key to their own address gets the stricter AI-path checks.
+        bool isAi = msg.sender == aiSessionKey;
+        bytes memory snap = companion.snapshotClaim(address(this), isAi, guardedNfts);
         uint256 ethBefore = address(this).balance;
-        uint256 n = guardedNfts.length;
-        uint256[] memory held = new uint256[](n);
-        for (uint256 i = 0; i < n; i++) {
-            held[i] = IERC721Minimal(guardedNfts[i]).balanceOf(address(this));
-        }
 
         (bool ok, bytes memory ret) = target.call{value: 0}(data);
         if (!ok) {
@@ -714,10 +717,8 @@ contract YuzuAccount is ReentrancyGuard {
             weth.deposit{value: wrapped}();
         }
 
-        for (uint256 i = 0; i < n; i++) {
-            if (IERC721Minimal(guardedNfts[i]).balanceOf(address(this)) < held[i]) revert GuardedNftMoved(guardedNfts[i]);
-        }
         _requireSeedReserve();
+        companion.verifyClaim(address(this), snap);
 
         emit ExternalRewardClaimed(msg.sender, target, sel, wrapped);
     }

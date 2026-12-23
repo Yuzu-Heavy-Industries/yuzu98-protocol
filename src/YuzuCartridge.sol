@@ -57,7 +57,7 @@ interface IYuzuVaultLossBudget {
 ///         5. Premium paid on the spot in a priced asset; 10% skimmed immediately (50% Distributor, 30% Buyback, 20% Treasury), 90% to vault.
 ///         6. Valuation helper (`openCallCollateralValuationUsd`) valuing open collateral at `min(oraclePrice, strikePrice)`.
 ///         7. `hasOpenCalls(tokenId)` blocks `boltForSale` while any call is open (`guardianRecoveryTransfer` exempt).
-///         8. Cash-leg lending (Owner-only) for idle stablecoins above `seedUnits`, with 10% skim on realized interest.
+///         8. Cash-leg lending (Owner or live Slot-3 AI key; Vault Autonomy 2026-12-21) for idle stablecoins above `seedUnits`, with 10% skim on realized interest.
 contract YuzuCartridge is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
@@ -476,7 +476,7 @@ contract YuzuCartridge is ReentrancyGuard {
         nonReentrant
         returns (uint256 sharesMinted)
     {
-        address vault = _requireLiveAndAuthorized(tokenId, false); // Owner only
+        address vault = _requireLiveAndAuthorized(tokenId, true); // CHANGED (Vault Autonomy 2026-12-21): Owner or live Slot-3 AI key
 
         if (amount == 0) revert InsufficientLendingPosition();
 
@@ -509,8 +509,11 @@ contract YuzuCartridge is ReentrancyGuard {
         nonReentrant
         returns (uint256 netToVault, uint256 interestSkim)
     {
-        if (msg.sender != mainframe.ownerOf(tokenId)) revert OnlyOwner();
+        // CHANGED (Vault Autonomy 2026-12-21): the Owner path is unchanged (works on a gutted unit and from a paused
+        // venue, so funds are never stranded). Any other caller must be the live Slot-3 AI key on a live unit
+        // (ungutted, UNBOLTED, not frozen), through the same auth path as supplyToCashLeg and writeCoveredCall.
         address vault = mainframe.getVaultAddress(tokenId);
+        if (msg.sender != mainframe.ownerOf(tokenId)) _requireLiveAndAuthorized(tokenId, true);
 
         (bool isListed, , bool isLendingMarket, address receiptToken) = registry.venues(venue);
         if (!isListed || !isLendingMarket) revert VenueNotApproved();

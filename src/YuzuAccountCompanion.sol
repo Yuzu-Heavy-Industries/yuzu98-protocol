@@ -41,6 +41,16 @@ interface IYuzuAccountState {
     function slot4FeeDayStamp() external view returns (uint256);
 }
 
+// ADDED (Vault Autonomy 2026-12-21): the two registry lists and the ERC-721 count the claim relay invariants read.
+interface IYuzuClaimGuardRegistry {
+    function getPricedAssets() external view returns (address[] memory);
+    function getNftCollections() external view returns (address[] memory);
+}
+
+interface IYuzuClaimGuardNft {
+    function balanceOf(address owner) external view returns (uint256);
+}
+
 /// @title YuzuAccountCompanion - Contract 17 (split out of YuzuAccount.sol to fit the 24,576-byte EIP-170 limit)
 /// @notice One shared, non-upgradeable helper for every YUZU-98 vault. It has no owner, no admin and no storage.
 ///         The vault reaches it with ordinary calls only (never delegatecall), so it cannot touch vault storage.
@@ -404,5 +414,75 @@ contract YuzuAccountCompanion {
         slot4FeeRemainingToday = cap > usedToday ? cap - usedToday : 0;
 
         (,, anyStale) = lens.tryGetNav(vault);
+    }
+
+    // =========================================================================
+    // 6. CLAIM RELAY INVARIANTS (ADDED, Vault Autonomy 2026-12-21): view only, read by
+    //    YuzuAccount.claimExternalNftReward before and after its outside call. No price feed is read.
+    // =========================================================================
+
+    error ClaimPricedAssetDecreased(address asset, uint256 balanceBefore, uint256 balanceAfter);
+    error GuardedNftMoved(address nft); // same signature (and selector) as YuzuAccount.GuardedNftMoved
+
+    bytes4 private constant IID_ERC721 = 0x80ac58cd;
+    bytes4 private constant IID_ERC1155 = 0xd9b67a26;
+
+    /// @notice Balances of `vault` for every priced asset, plus NFT counts: Owner -> the caller's `guardedNfts`;
+    ///         AI key -> every ERC-721 collection in the registry (Option A, 2026-12-21) (paused ones included; a collection that reports ERC-1155 and not ERC-721 is skipped).
+    ///         Returned as one opaque payload for verifyClaim.
+    function snapshotClaim(address vault, bool isAi, address[] calldata guardedNfts) external view returns (bytes memory) {
+        IYuzuClaimGuardRegistry reg = IYuzuClaimGuardRegistry(address(registry));
+        address[] memory priced = reg.getPricedAssets();
+        uint256[] memory pricedBal = new uint256[](priced.length);
+        for (uint256 i = 0; i < priced.length; i++) {
+            pricedBal[i] = IERC20(priced[i]).balanceOf(vault);
+        }
+        address[] memory nfts;
+        uint256[] memory nftBal;
+        if (!isAi) {
+            nfts = guardedNfts;
+            nftBal = new uint256[](nfts.length);
+            for (uint256 i = 0; i < nfts.length; i++) nftBal[i] = IYuzuClaimGuardNft(nfts[i]).balanceOf(vault);
+        } else {
+            address[] memory all = reg.getNftCollections();
+            nfts = new address[](all.length);
+            nftBal = new uint256[](all.length);
+            uint256 k;
+            for (uint256 i = 0; i < all.length; i++) {
+                if (_isErc1155Only(all[i])) continue;
+                nfts[k] = all[i];
+                nftBal[k] = IYuzuClaimGuardNft(all[i]).balanceOf(vault); // an ERC-721 that reverts here reverts the claim
+                k++;
+            }
+            assembly {
+                mstore(nfts, k)
+                mstore(nftBal, k)
+            }
+        }
+        return abi.encode(priced, pricedBal, nfts, nftBal);
+    }
+
+    /// @notice Reverts if any balance in `snap` went down. Priced assets: ClaimPricedAssetDecreased. NFTs: GuardedNftMoved.
+    function verifyClaim(address vault, bytes calldata snap) external view {
+        (address[] memory priced, uint256[] memory pricedBal, address[] memory nfts, uint256[] memory nftBal) =
+            abi.decode(snap, (address[], uint256[], address[], uint256[]));
+        for (uint256 i = 0; i < priced.length; i++) {
+            uint256 nowBal = IERC20(priced[i]).balanceOf(vault);
+            if (nowBal < pricedBal[i]) revert ClaimPricedAssetDecreased(priced[i], pricedBal[i], nowBal);
+        }
+        for (uint256 i = 0; i < nfts.length; i++) {
+            if (IYuzuClaimGuardNft(nfts[i]).balanceOf(vault) < nftBal[i]) revert GuardedNftMoved(nfts[i]);
+        }
+    }
+
+    function _isErc1155Only(address c) internal view returns (bool) {
+        return _supportsInterface(c, IID_ERC1155) && !_supportsInterface(c, IID_ERC721);
+    }
+
+    /// @dev ERC-165 probe only. A failed or malformed probe counts as "not supported", so such a collection is
+    ///      treated as ERC-721 and its balanceOf is called (and allowed to revert), never silently skipped.
+    function _supportsInterface(address c, bytes4 iid) internal view returns (bool) {
+        (bool ok, bytes memory r) = c.staticcall{gas: 30000}(abi.encodeWithSelector(0x01ffc9a7, iid));
+        return ok && r.length >= 32 && abi.decode(r, (uint256)) == 1;
     }
 }
