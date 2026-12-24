@@ -299,6 +299,7 @@ contract YuzuVaultAutonomyCashLegTest is Test {
     }
 
     function test_Ai_CashLeg_Supply_Reverts_IntoSeedReserve() public {
+        socketBay.setTier(1, 5); // lends 90% of the WETH to probe the seed floor
         _aiOn();
         vm.prank(aiAgent);
         vm.expectRevert(YuzuCartridge.SeedReserveBreached.selector);
@@ -347,5 +348,157 @@ contract YuzuVaultAutonomyCashLegTest is Test {
         cartridge.withdrawFromCashLeg(1, address(tydro), address(usdg), 300e6);
         assertEq(tUsdg.balanceOf(address(vault)), 0);
         assertGt(usdg.balanceOf(address(vault)), 1000e6);
+    }
+
+    // RAM-tier cash-leg cap. Unit #1 has Liquid NAV $3,000, so Tier 1 = $600 and Tier 2 = $1,200
+
+    function _expectCap(uint256 suppliedUsd, uint256 capUsd) internal {
+        vm.expectRevert(abi.encodeWithSelector(YuzuCartridge.ExposureCapExceeded.selector, suppliedUsd, capUsd));
+    }
+
+    function _supply(address who, uint256 amount) internal {
+        vm.prank(who);
+        cartridge.supplyToCashLeg(1, address(tydro), address(usdg), amount);
+    }
+
+    function test_Cap_Tier1_UpToCap_ThenReverts() public {
+        socketBay.setTier(1, 1);
+        _expectCap(600e18 + 1e12, 600e18);
+        _supply(owner, 600e6 + 1);
+        assertEq(usdg.balanceOf(address(vault)), 1000e6);
+        assertEq(tUsdg.balanceOf(address(vault)), 0);
+
+        _supply(owner, 600e6);
+        assertEq(tUsdg.balanceOf(address(vault)), 600e6);
+        _expectCap(600e18 + 1e12, 600e18);
+        _supply(owner, 1);
+    }
+
+    function test_Cap_Cumulative_AcrossSupplies_AndWithdrawFreesHeadroom() public {
+        socketBay.setTier(1, 1);
+        _supply(owner, 250e6);
+        _supply(owner, 250e6);
+        _expectCap(601e18, 600e18);
+        _supply(owner, 101e6);
+        _supply(owner, 100e6);
+
+        vm.prank(owner);
+        cartridge.withdrawFromCashLeg(1, address(tydro), address(usdg), 100e6);
+        // the mock venue pays interest, so read what NAV is now and fill exactly to 20% of it
+        uint256 nav = lens.getLiquidNavUsd(address(vault));
+        _supply(owner, (nav / 5 - 500e18) / 1e12);
+        vm.expectPartialRevert(YuzuCartridge.ExposureCapExceeded.selector);
+        _supply(owner, 1);
+    }
+
+    function test_Cap_Cumulative_AcrossVenues() public {
+        MockERC20_5 other = new MockERC20_5("Other USDG", "oUSDG", 6);
+        MockTydroLendingAdapter second = new MockTydroLendingAdapter(other);
+        lens.addAsset(address(other), 1e18, 6);
+        registry.setAsset(address(other), true, false);
+        registry.setVenue(address(second), true, false, true, address(other));
+        socketBay.setTier(1, 1);
+
+        _supply(owner, 400e6);
+        _expectCap(601e18, 600e18);
+        vm.prank(owner);
+        cartridge.supplyToCashLeg(1, address(second), address(usdg), 201e6);
+        vm.prank(owner);
+        cartridge.supplyToCashLeg(1, address(second), address(usdg), 200e6);
+        _expectCap(601e18, 600e18);
+        _supply(owner, 1e6);
+    }
+
+    function test_Cap_UnpriceableReceipt_FailsClosed() public {
+        MockERC20_5 other = new MockERC20_5("Other USDG", "oUSDG", 6);
+        MockTydroLendingAdapter second = new MockTydroLendingAdapter(other);
+        lens.addAsset(address(other), 1e18, 6);
+        registry.setAsset(address(other), true, false);
+        registry.setVenue(address(second), true, false, true, address(other));
+        socketBay.setTier(1, 1);
+        _supply(owner, 600e6);
+
+        lens.setPriceRaw(address(tUsdg), 0);
+        vm.prank(owner);
+        vm.expectRevert(bytes("STALE"));
+        cartridge.supplyToCashLeg(1, address(second), address(usdg), 1e6);
+        assertEq(other.balanceOf(address(vault)), 0);
+    }
+
+    function test_Cap_TierUpgrade_UnlocksHeadroom() public {
+        usdg.mint(address(vault), 1000e6); // NAV $4,000: Tier 1 = $800, Tier 2 = $1,600
+        socketBay.setTier(1, 1);
+        _supply(owner, 800e6);
+        _expectCap(1600e18, 800e18);
+        _supply(owner, 800e6);
+
+        socketBay.setTier(1, 2);
+        _supply(owner, 800e6);
+        assertEq(tUsdg.balanceOf(address(vault)), 1600e6);
+        _expectCap(1600e18 + 1e12, 1600e18);
+        _supply(owner, 1);
+    }
+
+    function test_Cap_OwnerAndAiKey_HitTheSameBoundary() public {
+        socketBay.setTier(1, 1);
+        _aiOn();
+        _supply(aiAgent, 300e6);
+        _expectCap(600e18 + 1e12, 600e18);
+        _supply(aiAgent, 300e6 + 1);
+        _expectCap(600e18 + 1e12, 600e18);
+        _supply(owner, 300e6 + 1);
+        _supply(aiAgent, 300e6);
+        _expectCap(600e18 + 1e12, 600e18);
+        _supply(aiAgent, 1);
+        _expectCap(600e18 + 1e12, 600e18);
+        _supply(owner, 1);
+    }
+
+    function test_Cap_Tier5_StillKeeps_0_075_EthSeed() public {
+        YuzuAccount v = _newVault(2, address(weth), 0.075 ether, SeedMode.US_BASKET);
+        weth.mint(address(v), 0.5 ether);
+        socketBay.setTier(2, 5);
+        vm.prank(owner);
+        vm.expectRevert(YuzuCartridge.SeedReserveBreached.selector);
+        cartridge.supplyToCashLeg(2, address(tydro), address(weth), 0.5 ether + 1);
+        assertEq(weth.balanceOf(address(v)), 0.575 ether);
+    }
+
+    // Shared cap: calls + cash leg. Policy: WETH only, calls limited to 50% of the tier cap
+
+    function _writeCall(uint256 amount) internal {
+        vm.prank(owner);
+        cartridge.writeCoveredCall(1, address(hypercall), address(weth), amount, 2100e18, uint64(block.timestamp + 3 days), address(weth), 0.005 ether);
+    }
+
+    function test_SharedCap_Supply_AfterOpenCall() public {
+        _loosenWithGuardian();
+        hypercall.setSimulatedPremium(0.005 ether);
+        _writeCall(0.25 ether); // $500 open, NAV $3,009, cap $1,203.60
+        _expectCap(1203.6e18 + 1e12, 1203.6e18);
+        _supply(owner, 703.6e6 + 1);
+        _supply(owner, 703.6e6);
+    }
+
+    function test_SharedCap_CoveredCall_AfterSupply() public {
+        _loosenWithGuardian();
+        hypercall.setSimulatedPremium(0.005 ether);
+        _supply(owner, 900e6); // cap $1,200
+        _expectCap(1400e18, 1200e18);
+        _writeCall(0.25 ether);
+        _writeCall(0.15 ether); // $300 lands exactly on the cap
+        assertEq(cartridge.openCallCount(1), 1);
+    }
+
+    function test_SharedCap_ZeroValuedReceipt_Reverts() public {
+        _loosenWithGuardian();
+        hypercall.setSimulatedPremium(0.005 ether);
+        _supply(owner, 100e6);
+        vm.mockCall(address(lens), abi.encodeWithSelector(lens.valueOf.selector, address(tUsdg)), abi.encode(uint256(0)));
+        bytes memory err = abi.encodeWithSelector(YuzuCartridge.UnpricedExposure.selector, address(tUsdg));
+        vm.expectRevert(err);
+        _supply(owner, 1e6);
+        vm.expectRevert(err);
+        _writeCall(0.1 ether);
     }
 }
