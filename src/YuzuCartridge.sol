@@ -112,6 +112,9 @@ contract YuzuCartridge is ReentrancyGuard {
     // Cash-leg lending principal & receipt tracking: tokenId => venue => underlyingAsset => LendingPosition
     mapping(uint256 tokenId => mapping(address venue => mapping(address asset => LendingPosition))) public lendingPositions;
 
+    // Every lending receipt token the unit's cash leg has received, summed for the shared Slot-2 cap
+    mapping(uint256 tokenId => address[]) private _cashReceipts;
+
     event DeskPolicyUpdated(
         uint256 indexed tokenId,
         uint16 minStrikeBps,
@@ -163,6 +166,7 @@ contract YuzuCartridge is ReentrancyGuard {
     error PremiumBelowPolicyMinimum(uint256 premiumUsd, uint256 requiredPremiumUsd);
     error CallAlreadySettled();
     error InsufficientLendingPosition();
+    error UnpricedExposure(address asset);
 
     // ---- Tier B swap (ADDED, Final Freeze Patch 2026-11-27) ----
     // Rolling 24h meter of Tier B spending per unit, in bps of Liquid NAV. NOT IN THE HANDOFF, AWAITS FOUNDER REVIEW:
@@ -357,16 +361,8 @@ contract YuzuCartridge is ReentrancyGuard {
             revert ExpiryExceedsPolicyMaximum(expiry, block.timestamp + pol.maxExpirySeconds);
         }
 
-        // Rule 4: RAM-scaled exposure cap (20% per RAM tier) * deskPolicy.maxExposureShareBps
-        uint8 tier = socketBay.ramTier(tokenId);
-        uint256 liquidNavUsd = lens.getLiquidNavUsd(vault) + openCallCollateralValuationUsd(tokenId);
-        uint256 tierCapBps = uint256(tier) * TIER_EXPOSURE_STEP_BPS; // 2000..10000 bps
-        uint256 effectiveCapUsd = (((liquidNavUsd * tierCapBps) / 10000) * pol.maxExposureShareBps) / 10000;
-
-        uint256 existingOpenUsd = _activeCollateralOracleUsd(tokenId);
-        if (existingOpenUsd + collateralUsd > effectiveCapUsd) {
-            revert ExposureCapExceeded(existingOpenUsd + collateralUsd, effectiveCapUsd);
-        }
+        // Rule 4: shared RAM-tier Slot-2 cap (calls + cash leg), calls also held to deskPolicy.maxExposureShareBps
+        _requireSlot2Cap(tokenId, vault, collateralUsd, pol.maxExposureShareBps, address(0));
 
         // Pull collateral from vault into Cartridge and execute call on Venue Adapter
         IYuzuAccountMinimal(vault).pullSlot2Asset(collateralAsset, collateralAmount, address(this));
@@ -496,6 +492,9 @@ contract YuzuCartridge is ReentrancyGuard {
 
         sharesMinted = IERC20(receiptToken).balanceOf(vault) - receiptBefore;
         if (sharesMinted == 0) revert InsufficientLendingPosition();
+
+        // Checked after the supply, against what the vault actually holds; a breach reverts the whole call
+        _requireSlot2Cap(tokenId, vault, 0, 10000, receiptToken);
 
         LendingPosition storage pos = lendingPositions[tokenId][venue][asset];
         pos.principalSupplied += amount;
@@ -667,13 +666,48 @@ contract YuzuCartridge is ReentrancyGuard {
         delete _policyAssetList[tokenId];
     }
 
-    function _activeCollateralOracleUsd(uint256 tokenId) internal view returns (uint256 totalUsd18) {
+    /// @dev The one Slot-2 cap. Cash-leg receipts (all venues) plus open call collateral may not exceed
+    ///      20% per RAM tier of Liquid NAV. newCallUsd / newReceipt describe the position being opened.
+    function _requireSlot2Cap(
+        uint256 tokenId,
+        address vault,
+        uint256 newCallUsd,
+        uint256 callShareBps,
+        address newReceipt
+    ) internal {
+        // An open call whose collateral cannot be priced would count as $0, so fail closed
         OpenCall[] storage calls = _unitCalls[tokenId];
         for (uint256 i = 0; i < calls.length; i++) {
-            if (!calls[i].settled) {
-                totalUsd18 += lens.valueOf(calls[i].collateralAsset, calls[i].collateralAmount);
-            }
+            if (!calls[i].settled) lens.requireFresh(calls[i].collateralAsset);
         }
+
+        address[] storage list = _cashReceipts[tokenId];
+        uint256 suppliedUsd;
+        bool seen = newReceipt == address(0);
+        for (uint256 i = 0; i < list.length; i++) {
+            if (list[i] == newReceipt) seen = true;
+            suppliedUsd += _receiptValueUsd(list[i], vault);
+        }
+        if (!seen) {
+            list.push(newReceipt);
+            suppliedUsd += _receiptValueUsd(newReceipt, vault);
+        }
+
+        uint256 openUsd = openCallCollateralValuationUsd(tokenId);
+        uint256 capUsd = ((lens.getLiquidNavUsd(vault) + openUsd) * socketBay.ramTier(tokenId) * TIER_EXPOSURE_STEP_BPS) / 10000;
+        openUsd += newCallUsd;
+        uint256 callCapUsd = (capUsd * callShareBps) / 10000;
+        if (newCallUsd > 0 && openUsd > callCapUsd) revert ExposureCapExceeded(openUsd, callCapUsd);
+        if (suppliedUsd + openUsd > capUsd) revert ExposureCapExceeded(suppliedUsd + openUsd, capUsd);
+    }
+
+    /// @dev valueOf returns 0 (no revert) for an unregistered, paused or unpriced token, so reject that here
+    function _receiptValueUsd(address token, address vault) internal view returns (uint256 usd) {
+        uint256 bal = IERC20(token).balanceOf(vault);
+        if (bal == 0) return 0;
+        lens.requireFresh(token);
+        usd = lens.valueOf(token, bal);
+        if (usd == 0) revert UnpricedExposure(token);
     }
 
     function _routeSlot2Skim(address asset, uint256 skimAmount) internal {
