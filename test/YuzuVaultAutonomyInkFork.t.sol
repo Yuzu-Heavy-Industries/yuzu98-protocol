@@ -73,8 +73,8 @@ contract HostileClaimF {
 }
 
 /// @notice Vault Autonomy (Commit 1) and count-first CRT (Commit 2) against the REAL Quotrons and WIRED proxies on an
-///         Ink mainnet fork. Nothing is broadcast. RPC from INK_RPC_URL (never hardcoded); FORK_BLOCK optional
-///         (unset or 0 = latest). Real: YuzuRegistry, YuzuAccount, YuzuAccountCompanion, YuzuRenderer, Ink WETH,
+///         Ink mainnet fork. Nothing is broadcast. RPC from INK_RPC_URL (never hardcoded); fork block pinned to
+///         FORK_BLOCK. Real: YuzuRegistry, YuzuAccount, YuzuAccountCompanion, YuzuRenderer, Ink WETH,
 ///         WIRED, Quotrons. Mocks (as in YuzuInkForkClaimRelay): mainframe, lens, socket bay, distributor, treasury, hook.
 contract YuzuVaultAutonomyInkForkTest is SvgHelpers {
     address constant WETH = 0x4200000000000000000000000000000000000006;
@@ -82,7 +82,8 @@ contract YuzuVaultAutonomyInkForkTest is SvgHelpers {
     address constant QUOTRONS = 0x69b56842c64bBEAa58A7B7659761059E34147Be1;
     bytes4 constant SEL_WIRED = 0x0962ef79; // claimRewards(uint256)
     bytes4 constant SEL_QUOTRONS = 0xab05a250; // claimAndWithdraw(uint256[],address[])
-    uint256 constant WIRED_ID = 12017;
+    uint256 constant WIRED_ID = 66;
+    uint256 constant FORK_BLOCK = 64_839_339;
 
     bool forked;
     uint256 clock;
@@ -103,9 +104,7 @@ contract YuzuVaultAutonomyInkForkTest is SvgHelpers {
     function setUp() public {
         string memory rpc = vm.envOr("INK_RPC_URL", string(""));
         if (bytes(rpc).length == 0) return;
-        uint256 fb = vm.envOr("FORK_BLOCK", uint256(0));
-        if (fb == 0) vm.createSelectFork(rpc);
-        else vm.createSelectFork(rpc, fb);
+        vm.createSelectFork(rpc, FORK_BLOCK);
         forked = true;
         clock = block.timestamp;
         guardian = vm.addr(0xBEEF);

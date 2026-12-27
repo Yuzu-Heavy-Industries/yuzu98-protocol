@@ -58,7 +58,8 @@ contract YuzuInkForkClaimRelayTest is Test {
     address constant QUOTRONS = 0x69b56842c64bBEAa58A7B7659761059E34147Be1;
     bytes4 constant SEL_WIRED = 0x0962ef79;
     bytes4 constant SEL_QUOTRONS = 0xab05a250;
-    uint256 constant WIRED_ID = 12017;
+    uint256 constant WIRED_ID = 66;
+    uint256 constant FORK_BLOCK = 64_839_339;
 
     bool forked;
     uint256 clock;
@@ -76,7 +77,7 @@ contract YuzuInkForkClaimRelayTest is Test {
     function setUp() public {
         string memory rpc = vm.envOr("INK_RPC_URL", string(""));
         if (bytes(rpc).length == 0) return;
-        vm.createSelectFork(rpc);
+        vm.createSelectFork(rpc, FORK_BLOCK);
         forked = true;
         clock = block.timestamp;
         guardian = vm.addr(0xBEEF);
