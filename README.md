@@ -45,7 +45,7 @@ The default Slot-4 strategy is `YuzuRelativeStrengthAdapter`. It needs `YuzuPric
 | F4 | Oracle prices must be fresh |
 | F5 | At most 1.00% NAV loss per trade, plus a 24h loss budget (3.00% default, 0.50% to 5.00%) |
 | F6 | The 0.075 ETH seed reserve cannot be traded away or used as covered-call collateral |
-| F7 | A bolted or unbolting vault accepts only deposits and reward claims |
+| F7 | A bolted or unbolting vault cannot trade, withdraw or claim external NFT rewards. Deposits and protocol epoch rewards still arrive |
 | F8 | Swap input is exact and output returns to the vault |
 
 On F7: `claimExternalNftReward` requires a live, unbolted vault, so external NFT claims are not available while a unit is bolted or unbolting. Unbolting takes 24h.
