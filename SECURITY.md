@@ -18,8 +18,27 @@ YUZU-98 has not had a formal human audit. Treat it as unaudited software.
 | F4 | Oracle prices must be fresh |
 | F5 | At most 1.00% NAV loss per trade, plus a 24h loss budget (3.00% default, 0.50% to 5.00%) |
 | F6 | The 0.075 ETH seed reserve cannot be traded away or used as covered-call collateral |
-| F7 | A bolted or unbolting vault accepts only deposits and reward claims |
+| F7 | A bolted or unbolting vault cannot trade, withdraw or claim external NFT rewards. Deposits and protocol epoch rewards still arrive |
 | F8 | Swap input is exact and output returns to the vault |
+
+### F7 in detail
+
+A unit is `UNBOLTING` for 24h after `requestUnbolt`, then counts as `UNBOLTED`.
+
+**Reverts while `BOLTED` or `UNBOLTING`:**
+
+- Swaps and strategy runs: `executeTier1Swap`, `executeSlot4Strategy`
+- External NFT reward claims: `claimExternalNftReward`
+- Withdrawals and Tier 3 actions: `withdrawFastLane`, `executeTier3Action`, `decommissionAndRaidSeed`
+- Slot-2: cash-leg supply and withdrawal, new covered calls, Tier B buys, `loosenDeskPolicy`
+- Setup: `seatRamBlades`, `buyRunFeeBuffer`, `setAiSessionKey`, `seatSlot4Adapter`, `executeQueuedGuardianChange`
+
+**Still works:**
+
+- Plain inflows: ETH, ERC-20 and NFT transfers into the vault (a YUZU unit is always rejected)
+- Protocol rewards: `YuzuDistributor.claim` pays WETH and `$YUZU` into the vault, and `releaseCredit` pays unlocked farm credit. Auto-compounding is skipped
+- Owner settings on the vault that move no assets: `lowerLimits`, `setRewardPayoutAsset`, `queueTier3Action`, `cancelQueuedAction`, `queueGuardianChange`, `revokeAiSessionKey`
+- Guardian safety actions, including `guardianPanicFreeze` and `guardianForceUnbolt`
 
 ## Registry timelock
 
